@@ -1516,6 +1516,85 @@ def ice_derived():
 DERIVED[ICE] = ice_derived
 
 
+# ---- section-179-deduction-2026-job-price.html ----------------------------
+# Fuel stays outside the overhead base. Overhead is 40% of labor + drive labor
+# + materials when the truck is in Overhead %, or 20% when it is left out.
+SEC179 = "section-179-deduction-2026-job-price.html"
+SEC179_JOB = dict(hours=2.0, workers=1, rate=48, materials=0, overhead=40,
+                  drive=0.5, fuel=12, margin=25)
+SEC179_NO_TRUCK = dict(hours=2.0, workers=1, rate=48, materials=0, overhead=20,
+                       drive=0.5, fuel=12, margin=25)
+
+
+@example(SEC179, "Labeled truck purchase, Overhead % includes the truck", **SEC179_JOB)
+def _(r):
+    return std_lines(r)
+
+
+@example(SEC179, "Same job at ordinary 20% overhead, truck left out", **SEC179_NO_TRUCK)
+def _(r):
+    return {
+        "overhead": usd(r["overhead"]),
+        "total cost": usd(r["total_cost"]),
+        "price": usd(r["price"]),
+        "profit": usd(r["profit"]),
+    }
+
+
+def sec179_derived():
+    with_truck = price_job(**SEC179_JOB)
+    no_truck = price_job(**SEC179_NO_TRUCK)
+    purchase = cents(60000)
+    residual = cents(0)
+    recoverable = purchase - residual
+    years = 5
+    annual = recoverable // years
+    billable = 1200
+    per_hour = annual // billable
+    oh_base = cents(60000)
+    equip_pct = annual / oh_base * 100
+    ordinary_pct = 20
+    enter_pct = ordinary_pct + equip_pct
+    loaded = cents(48)
+    hourly_alt = loaded + per_hour
+    gap = with_truck["price"] - no_truck["price"]
+    equip_oh = with_truck["overhead"] - no_truck["overhead"]
+    assert with_truck["labor"] == 9600
+    assert with_truck["drive_labor"] == 2400
+    assert with_truck["materials"] == 0
+    assert with_truck["direct"] == 12000
+    assert with_truck["overhead"] == 4800
+    assert with_truck["fuel"] == 1200
+    assert with_truck["total_cost"] == 18000
+    assert with_truck["price"] == 24000
+    assert with_truck["profit"] == 6000
+    assert no_truck["overhead"] == 2400
+    assert no_truck["total_cost"] == 15600
+    assert no_truck["price"] == 20800
+    assert no_truck["profit"] == 5200
+    assert annual == 1200000
+    assert per_hour == 1000
+    assert equip_pct == 20
+    assert enter_pct == 40
+    assert hourly_alt == 5800
+    assert gap == 3200
+    assert equip_oh == 2400
+    return {
+        "annual cost": usd(annual),
+        "equipment per billable hour": usd(per_hour),
+        "equipment add-on": "{:.0f}%".format(equip_pct),
+        "overhead to enter": "{:.0f}%".format(enter_pct),
+        "hourly rate with equipment share": usd(hourly_alt),
+        "price gap with vs without truck": usd(gap),
+        "equipment overhead on the job": usd(equip_oh),
+        "sanity per-hour times hours": usd(per_hour * billable),
+        "sanity add-on times base": usd(js_round(oh_base * equip_pct / 100)),
+    }
+
+
+DERIVED[SEC179] = sec179_derived
+
+
 # ---- how-to-price-sidewalk-snow-removal.html ------------------------------
 # Fuel stays outside the overhead base. Overhead is a percent of labor + drive labor + materials.
 WALK = "how-to-price-sidewalk-snow-removal.html"
@@ -2001,6 +2080,7 @@ POSTS = [
     BURST,
     TARP,
     ICE,
+    SEC179,
     WALK,
     NOHEAT,
     RATES,
@@ -2036,6 +2116,7 @@ STALE_EXEMPT = {
     BURST: _MATERIAL_MARKUP_FIELD,
     TARP: _MATERIAL_MARKUP_FIELD,
     ICE: _MATERIAL_MARKUP_FIELD,
+    SEC179: _MATERIAL_MARKUP_FIELD,
     WALK: _MATERIAL_MARKUP_FIELD,
     NOHEAT: _MATERIAL_MARKUP_FIELD,
     RATES: _MATERIAL_MARKUP_FIELD,

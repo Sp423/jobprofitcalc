@@ -1595,6 +1595,49 @@ def sec179_derived():
 DERIVED[SEC179] = sec179_derived
 
 
+# ---- how-to-price-cold-weather-concrete.html ------------------------------
+# Fuel stays outside the overhead base. Overhead is 20% of labor + drive labor
+# + materials. Blanket rental, accelerator, hot water, and winter service sit
+# in Material Cost; cover and uncover hours sit in Estimated Hours.
+COLD = "how-to-price-cold-weather-concrete.html"
+COLD_JOB = dict(hours=3.0, workers=2, rate=48, materials=156, overhead=20,
+                drive=0.5, fuel=12, margin=25)
+
+
+@example(COLD, "Six-yard flatwork pour protection", **COLD_JOB)
+def _(r):
+    return std_lines(r)
+
+
+def cold_derived():
+    r = price_job(**COLD_JOB)
+    blankets = cents(2 * 10 * 3)  # 2 blankets x $10.00/day x 3 days
+    accel = cents(6 * 6)          # $6.00/yd x 6 yards
+    hot = cents(5 * 6)            # $5.00/yd x 6 yards
+    winter = cents(5 * 6)         # $5.00/yd x 6 yards
+    mat = blankets + accel + hot + winter
+    assert mat == 15600
+    assert r["labor"] == 28800
+    assert r["drive_labor"] == 4800
+    assert r["materials"] == 15600
+    assert r["direct"] == 49200
+    assert r["overhead"] == 9840
+    assert r["fuel"] == 1200
+    assert r["total_cost"] == 60240
+    assert r["price"] == 80320
+    assert r["profit"] == 20080
+    return {
+        "blanket rental": usd(blankets),
+        "accelerator": usd(accel),
+        "hot water": usd(hot),
+        "winter service": usd(winter),
+        "material cost total": usd(mat),
+    }
+
+
+DERIVED[COLD] = cold_derived
+
+
 # ---- how-to-price-sidewalk-snow-removal.html ------------------------------
 # Fuel stays outside the overhead base. Overhead is a percent of labor + drive labor + materials.
 WALK = "how-to-price-sidewalk-snow-removal.html"
@@ -2081,6 +2124,7 @@ POSTS = [
     TARP,
     ICE,
     SEC179,
+    COLD,
     WALK,
     NOHEAT,
     RATES,
@@ -2117,6 +2161,7 @@ STALE_EXEMPT = {
     TARP: _MATERIAL_MARKUP_FIELD,
     ICE: _MATERIAL_MARKUP_FIELD,
     SEC179: _MATERIAL_MARKUP_FIELD,
+    COLD: _MATERIAL_MARKUP_FIELD,
     WALK: _MATERIAL_MARKUP_FIELD,
     NOHEAT: _MATERIAL_MARKUP_FIELD,
     RATES: _MATERIAL_MARKUP_FIELD,

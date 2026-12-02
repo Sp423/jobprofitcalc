@@ -1595,6 +1595,45 @@ def sec179_derived():
 DERIVED[SEC179] = sec179_derived
 
 
+# ---- how-to-price-standby-generator-installation.html ---------------------
+# Fuel stays outside the overhead base. Overhead is 20% of labor + drive labor
+# + materials. Material Markup is 0.
+GEN = "how-to-price-standby-generator-installation.html"
+GEN_JOB = dict(hours=8.0, workers=2, rate=48, materials=8000, overhead=20,
+               drive=0.5, fuel=12, margin=25)
+
+
+@example(GEN, "Daytime install on a mid-size unit", **GEN_JOB)
+def _(r):
+    return std_lines(r)
+
+
+def gen_derived():
+    r = price_job(**GEN_JOB)
+    assert r["labor"] == 76800
+    assert r["drive_labor"] == 4800
+    assert r["materials"] == 800000
+    assert r["direct"] == 881600
+    assert r["overhead"] == 176320
+    assert r["fuel"] == 1200
+    assert r["total_cost"] == 1059120
+    assert r["price"] == 1412160
+    assert r["profit"] == 353040
+    le_bros = cents(12500)
+    wolf_24 = cents(17300)
+    gap = wolf_24 - le_bros
+    assert gap == 480000
+    return {
+        "shop package gap": usd0(gap),
+        "example price": usd(r["price"]),
+        "le bros 24 kW": usd0(le_bros),
+        "wolf river 24 kW": usd0(wolf_24),
+    }
+
+
+DERIVED[GEN] = gen_derived
+
+
 # ---- how-to-price-sidewalk-snow-removal.html ------------------------------
 # Fuel stays outside the overhead base. Overhead is a percent of labor + drive labor + materials.
 WALK = "how-to-price-sidewalk-snow-removal.html"
@@ -2081,6 +2120,7 @@ POSTS = [
     TARP,
     ICE,
     SEC179,
+    GEN,
     WALK,
     NOHEAT,
     RATES,
@@ -2117,6 +2157,7 @@ STALE_EXEMPT = {
     TARP: _MATERIAL_MARKUP_FIELD,
     ICE: _MATERIAL_MARKUP_FIELD,
     SEC179: _MATERIAL_MARKUP_FIELD,
+    GEN: _MATERIAL_MARKUP_FIELD,
     WALK: _MATERIAL_MARKUP_FIELD,
     NOHEAT: _MATERIAL_MARKUP_FIELD,
     RATES: _MATERIAL_MARKUP_FIELD,

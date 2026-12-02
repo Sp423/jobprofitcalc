@@ -1595,6 +1595,87 @@ def sec179_derived():
 DERIVED[SEC179] = sec179_derived
 
 
+# ---- how-to-price-a-snow-removal-contract.html ----------------------------
+# Reuses the October 13, 2026 seasonal 20-visit ticket. A prepay cut is a
+# price-side discount; the cost stack is unchanged. Fuel stays outside the
+# overhead base. Material Markup is 0.
+PREPAY = "how-to-price-a-snow-removal-contract.html"
+PREPAY_SEASON = dict(hours=20, workers=1, rate=38, materials=400, overhead=20,
+                     drive=5, fuel=360, margin=25)
+
+
+@example(PREPAY, "Labeled example seasonal number (Oct 13 ticket)", **PREPAY_SEASON)
+def _(r):
+    return std_lines(r)
+
+
+def prepay_derived():
+    season = price_job(**PREPAY_SEASON)
+    assert season["labor"] == 76000
+    assert season["drive_labor"] == 19000
+    assert season["materials"] == 40000
+    assert season["direct"] == 135000
+    assert season["overhead"] == 27000
+    assert season["fuel"] == 36000
+    assert season["total_cost"] == 198000
+    assert season["price"] == 264000
+    assert season["profit"] == 66000
+    per_visit = season["total_cost"] // 20
+    assert per_visit == 9900
+    cut5 = js_round(season["price"] * 0.05)
+    prepaid5 = season["price"] - cut5
+    profit5 = prepaid5 - season["total_cost"]
+    cut10 = js_round(season["price"] * 0.10)
+    prepaid10 = season["price"] - cut10
+    profit10 = prepaid10 - season["total_cost"]
+    assert cut5 == 13200
+    assert prepaid5 == 250800
+    assert profit5 == 52800
+    assert cut10 == 26400
+    assert prepaid10 == 237600
+    assert profit10 == 39600
+    rerun_1667 = price_job(**{**PREPAY_SEASON, "margin": 16.67})
+    rerun_2105 = price_job(**{**PREPAY_SEASON, "margin": 21.05})
+    one_sixth = js_round(season["total_cost"] / (5 / 6))
+    assert rerun_1667["price"] == 237610
+    assert rerun_2105["price"] == 250792
+    assert one_sixth == 237600
+    cost25 = 25 * per_visit
+    cost26 = 26 * per_visit
+    cost24 = 24 * per_visit
+    return {
+        "per-visit cost": usd(per_visit),
+        "5% discount": usd(cut5),
+        "5% prepaid price": usd(prepaid5),
+        "5% remaining profit": usd(profit5),
+        "5% remaining margin": "{:.2f}%".format(profit5 / prepaid5 * 100),
+        "5% profit given up": usd(season["profit"] - profit5),
+        "10% discount": usd(cut10),
+        "10% prepaid price": usd(prepaid10),
+        "10% remaining profit": usd(profit10),
+        "10% remaining margin": "{:.2f}%".format(profit10 / prepaid10 * 100),
+        "10% profit given up": usd(season["profit"] - profit10),
+        "full price break-even": "{:.2f} visits".format(season["price"] / per_visit),
+        "5% cut break-even": "{:.2f} visits".format(prepaid5 / per_visit),
+        "10% cut break-even": "{:.2f} visits".format(prepaid10 / per_visit),
+        "5% cut, 25 visits cost": usd(cost25),
+        "5% cut, 25 visits profit": usd(prepaid5 - cost25),
+        "5% cut, 26 visits cost": usd(cost26),
+        "5% cut, 26 visits profit": usd(prepaid5 - cost26),
+        "10% cut, 24 visits cost": usd(cost24),
+        "10% cut, 24 visits profit": usd(prepaid10 - cost24),
+        "10% cut, 25 visits profit": usd(prepaid10 - cost25),
+        "16.67% margin rerun price": usd(rerun_1667["price"]),
+        "21.05% margin rerun price": usd(rerun_2105["price"]),
+        "one-sixth prepaid price": usd(one_sixth),
+        "ceiling cut": "{:.2f}%".format(season["profit"] / season["price"] * 100),
+        "ceiling prepaid price": usd(season["total_cost"]),
+    }
+
+
+DERIVED[PREPAY] = prepay_derived
+
+
 # ---- how-to-price-sidewalk-snow-removal.html ------------------------------
 # Fuel stays outside the overhead base. Overhead is a percent of labor + drive labor + materials.
 WALK = "how-to-price-sidewalk-snow-removal.html"
@@ -2081,6 +2162,7 @@ POSTS = [
     TARP,
     ICE,
     SEC179,
+    PREPAY,
     WALK,
     NOHEAT,
     RATES,
@@ -2117,6 +2199,7 @@ STALE_EXEMPT = {
     TARP: _MATERIAL_MARKUP_FIELD,
     ICE: _MATERIAL_MARKUP_FIELD,
     SEC179: _MATERIAL_MARKUP_FIELD,
+    PREPAY: _MATERIAL_MARKUP_FIELD,
     WALK: _MATERIAL_MARKUP_FIELD,
     NOHEAT: _MATERIAL_MARKUP_FIELD,
     RATES: _MATERIAL_MARKUP_FIELD,

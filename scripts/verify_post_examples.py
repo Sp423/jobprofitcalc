@@ -812,6 +812,12 @@ DERIVED[MARKUP] = markup_derived
 MARGINS = "contractor-profit-margins-by-trade.html"
 
 
+@example(MARGINS, "Example job, wage in the rate, 10% margin",
+         hours=5, workers=1, rate=60, materials=150, overhead=15, drive=0.5, fuel=12, margin=10)
+def _(r):
+    return std_lines(r)
+
+
 def margins_derived():
     before, after = 90000, 100000 * 1.05
     return {
@@ -2246,7 +2252,12 @@ STALE = {
         "28–32%", "15–30% above your cost", "your tax rates", "12–18 months", "18 months ago",
         "estimates based on industry data", "overhead, and taxes through the calculator",
         "almost certainly underpricing",
-        "7.9% to 8.4%"],
+        "7.9% to 8.4%",
+        "7.6% to 8.4%",
+        "4.8% to 6.0%",
+        "tax year 2022",
+        "22co51ccr.xlsx",
+        "plumbing and HVAC at 4.8%"],
     MARKUP: [
         "15–30% markup on materials is standard", "20–35%", "20–30%", "15–25%", "15–20%",
         "25–35%", "typically 10–15%", "set your markup percentage", "uses markup on cost",

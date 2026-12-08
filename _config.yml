@@ -1,0 +1,11 @@
+# GitHub Pages / Jekyll. Keep HTML pages, images, CNAME, sitemap.xml,
+# robots.txt, and ads.txt in the published site. Do not add a robots.txt
+# Disallow for excluded paths: they should 404 so crawlers drop them.
+exclude:
+  - content-drafts
+  - scripts
+  - test
+  - e2e
+  - package.json
+  - package-lock.json
+  - playwright.config.js

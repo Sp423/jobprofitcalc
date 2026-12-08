@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>How to Price HVAC Jobs: Free Calculator + Install Example</title>
-  <meta name="description" content="Pricing HVAC jobs? Service call fees, flat rate vs. T&amp;M, refrigerant after R-410A, and a worked 4-ton install example, with a free HVAC pricing calculator.">
+  <title>How to Price HVAC Jobs: Labor Rate, Formula, Free Calculator</title>
+  <meta name="description" content="How to price HVAC jobs: start from your loaded labor cost, add the service call fee, parts, refrigerant, and margin, then run a 4-ton install example.">
   <link rel="canonical" href="https://jobprofitcalc.com/hvac-job-pricing">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <meta property="og:site_name" content="JobProfitCalc">
-  <meta property="og:title" content="How to Price HVAC Jobs: Free Calculator + Install Example">
-  <meta property="og:description" content="Pricing HVAC jobs? Service call fees, flat rate vs. T&amp;M, refrigerant after R-410A, and a worked 4-ton install example, with a free HVAC pricing calculator.">
+  <meta property="og:title" content="How to Price HVAC Jobs: Labor Rate, Formula, Free Calculator">
+  <meta property="og:description" content="How to price HVAC jobs: start from your loaded labor cost, add the service call fee, parts, refrigerant, and margin, then run a 4-ton install example.">
   <meta property="og:url" content="https://jobprofitcalc.com/hvac-job-pricing">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://jobprofitcalc.com/images/hvac-technician-refrigerant-gauges.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="How to Price HVAC Jobs: Free Calculator + Install Example">
+  <meta name="twitter:title" content="How to Price HVAC Jobs: Labor Rate, Formula, Free Calculator">
   <meta name="twitter:image" content="https://jobprofitcalc.com/images/hvac-technician-refrigerant-gauges.jpg">
-  <meta name="twitter:description" content="Pricing HVAC jobs? Service call fees, flat rate vs. T&amp;M, refrigerant after R-410A, and a worked 4-ton install example, with a free HVAC pricing calculator.">
+  <meta name="twitter:description" content="How to price HVAC jobs: start from your loaded labor cost, add the service call fee, parts, refrigerant, and margin, then run a 4-ton install example.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,9 +26,9 @@
   {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "How to Price HVAC Jobs: Free Calculator + Install Example",
+    "name": "How to Price HVAC Jobs: Labor Rate, Formula, Free Calculator",
     "url": "https://jobprofitcalc.com/hvac-job-pricing",
-    "description": "Pricing HVAC jobs? Service call fees, flat rate vs. T&M, refrigerant after R-410A, and a worked 4-ton install example, with a free HVAC pricing calculator.",
+    "description": "How to price HVAC jobs: start from your loaded labor cost, add the service call fee, parts, refrigerant, and margin, then run a 4-ton install example.",
     "applicationCategory": "BusinessApplication",
     "operatingSystem": "Any",
     "browserRequirements": "Requires JavaScript",
@@ -62,10 +62,18 @@
     "mainEntity": [
       {
         "@type": "Question",
+        "name": "How do you price an HVAC job?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Add your loaded labor cost for every hour the job takes, including diagnosis, a parts run, and permit time. Add materials at cost, the round-trip drive time, overhead, and fuel. Divide that total by one minus your target margin to get the price. For service calls, add a diagnostic fee and price repairs at a flat rate. For installs, price the whole ticket, as in the 4-ton example above."
+        }
+      },
+      {
+        "@type": "Question",
         "name": "How much should an HVAC technician charge per hour?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Consumer guides put HVAC labor at $75 to $150 an hour (HomeGuide, Jul 31, 2025, US) and $100 to $250 an hour (Angi, Aug 3, 2026, US). Set your own rate from your costs and income target, not from those ranges. In the calculator, Hourly Labor Rate is your loaded cost, not your charge rate. Most HVAC service work is better priced flat-rate: in the ACCA's 2025 study, flat-rate shops averaged 7% net against 4% for other methods."
+          "text": "Consumer guides put HVAC labor at $75 to $150 an hour (HomeGuide, Jul 31, 2025, US) and $100 to $250 an hour (Angi, Aug 3, 2026, US). Set your own rate from your costs and income target, and use those ranges to sanity-check it. In the calculator, Hourly Labor Rate takes your loaded cost per hour. Most HVAC service work is better priced flat-rate: in the ACCA's 2025 study, flat-rate shops averaged 7% net against 4% for other methods."
         }
       },
       {
@@ -116,7 +124,7 @@
        crossorigin="anonymous"></script>
 
   <!-- Cache-bust: bump ?v= after JS/CSS deploys so Cloudflare/browsers don't serve stale assets. -->
-  <link rel="stylesheet" href="/css/site.css?v=20261030b">
+  <link rel="stylesheet" href="/css/site.css?v=20261205a">
 </head>
 
 <body>
@@ -157,7 +165,7 @@
         How to Price <span class="hi">HVAC Jobs</span>
       </h1>
       <p class="hero-sub">
-        Price the HVAC job in front of you, whether a service call, install, or recharge, with labor, parts, refrigerant, overhead, and profit in the number you quote.
+        To price an HVAC job, add your loaded labor, equipment and parts, refrigerant, drive time, and overhead, then divide by one minus your margin. The calculator below runs the numbers for a service call or an install.
       </p>
     </section>
 
@@ -300,7 +308,7 @@
                 <div class="igroup">
                   <label class="ilabel" for="driveTime">
                     Drive Time
-                    <button type="button" class="tip tip-lg" data-tip="Drive time × number of workers × your hourly labor cost. A 2-person crew doubles drive labor. Overhead applies to that drive labor. Fuel is its own line and is not in the overhead base." aria-label="How drive time is costed" aria-expanded="false">?</button>
+                    <button type="button" class="tip tip-lg" data-tip="Drive time × number of workers × your hourly labor cost. A 2-person crew doubles drive labor. Overhead applies to that drive labor. Fuel is its own line and is not in the overhead base. Enter the round trip total, there and back." aria-label="How drive time is costed" aria-expanded="false">?</button>
                   </label>
                   <div class="ifield has-suf">
                     <input type="number" id="driveTime" min="0" max="100" step="0.25" value="" inputmode="decimal" aria-label="Drive time in hours">
@@ -664,10 +672,19 @@
     <section class="content-sec no-print" id="hvac-intro" aria-labelledby="intro-h2">
       <div class="container">
         <p class="sec-eyebrow">For HVAC Techs</p>
-        <h2 class="sec-h2" id="intro-h2">A Calculator Built Around the HVAC Bid</h2>
+        <h2 class="sec-h2" id="intro-h2">How to price an HVAC job, step by step</h2>
         <div class="prose">
-          <p>HVAC is already selected. The labor rate is an example loaded cost, not a billing rate, so replace it. The math is the same <a href="/calculator">job profit calculator</a>: suggested charge, net profit, margin, and profit per labor hour. Drive labor is multiplied by crew size.</p>
-          <p>Use it to check a service call or an install. Price from the job cost: a diagnostic fee plus flat rate for service, and equipment at cost.</p>
+          <p>Pricing HVAC jobs follows one formula. Add up what the job costs you, then divide that total by one minus the margin you want to keep. The <a href="/calculator">job profit calculator</a> above runs that formula, and the steps below show what to enter.</p>
+          <ol>
+            <li>Find your loaded cost per hour: wage plus payroll taxes, workers' comp, and benefits. Type it into Hourly Labor Rate. The calculator fills in an example for HVAC until you replace it.</li>
+            <li>Count the hours on site: diagnosis, the repair or install, and permit or inspection time. Type them into Estimated Hours and enter the number of workers. The calculator multiplies them for you.</li>
+            <li>Enter equipment, parts, and refrigerant in Material Cost at what you pay. Enter the drive there and back in Drive Time, then add your overhead percentage and fuel.</li>
+            <li>Pick the margin you want to keep and read the Suggested Charge. That is the price to quote.</li>
+          </ol>
+          <p>On this page, service calls use a diagnostic fee plus flat-rate repair pricing, and installs get priced as one whole ticket. The sections below cover each, and the 4-ton install example shows the full calculation with example inputs.</p>
+          <nav aria-label="On this page">
+            <p>Jump to: <a href="#service-call">service calls</a>, <a href="#flat-rate-vs-tm">flat rate versus time and materials</a>, <a href="#refrigerant">refrigerant</a>, <a href="#installation">installs and the 4-ton example</a>, <a href="#warranty">warranty callbacks</a>, <a href="#faq">FAQ</a>.</p>
+          </nav>
         </div>
       </div>
     </section>
@@ -686,19 +703,25 @@
 
             <h2 id="three-types">The Three Types of HVAC Work, and Why They Price Differently</h2>
 
-            <p><strong>Service and repair calls:</strong> Diagnostic work, component replacements, minor repairs. Typically short-duration jobs with high labor-to-material ratios. Service calls reward technical expertise and speed. Residential service work can carry 48–58% <em>gross</em> margins before overhead, according to <a href="https://levelcfo.com/benchmarks/hvac/" rel="noopener noreferrer" target="_blank">Level</a>, a contractor CFO firm that calls the figure directional (vendor benchmark, updated Sep 3, 2026, US). <a href="/blog/contractor-profit-margins-by-trade.html">Net margin</a> is far lower once overhead is paid: the 6% ACCA average above covers the whole shop.</p>
+            <p><strong>Service and repair calls:</strong> Diagnostic work, component replacements, minor repairs. Typically short-duration jobs with high labor-to-material ratios. Service calls reward technical expertise and speed. Residential service work can carry 48 to 58% <em>gross</em> margins before overhead, according to <a href="https://levelcfo.com/benchmarks/hvac/" rel="noopener noreferrer" target="_blank">Level</a>, a contractor CFO firm that calls the figure directional (vendor benchmark, updated Sep 3, 2026, US). <a href="/blog/contractor-profit-margins-by-trade.html">Net margin</a> is far lower once overhead is paid: the 6% ACCA average above covers the whole shop.</p>
 
-            <p><strong>System installations and replacements:</strong> New equipment installs, full system replacements, mini-splits. Higher ticket values but more material-intensive and more competitive. Equipment is a large share of the job total, so the margin percentage runs lower even on correctly priced jobs. Level suggests 12–18% net on installs as a healthy target; that is vendor guidance, not a survey of what shops earn (<a href="https://levelcfo.com/blog/contractor-profit-margins-by-trade/" rel="noopener noreferrer" target="_blank">Level</a>, Sep 3, 2026, US).</p>
+            <p><strong>System installations and replacements:</strong> New equipment installs, full system replacements, mini-splits. Higher ticket values but more material-intensive and more competitive. Equipment is a large share of the job total, so the margin percentage runs lower even on correctly priced jobs. Level suggests 12 to 18% net on installs as a healthy target. That figure is vendor guidance (<a href="https://levelcfo.com/blog/contractor-profit-margins-by-trade/" rel="noopener noreferrer" target="_blank">Level</a>, Sep 3, 2026, US).</p>
 
             <p><strong>Maintenance and preventive contracts:</strong> Seasonal tune-ups, filter replacements, inspections. Lower per-visit revenue but predictable, recurring income that smooths out the seasonal swings that plague HVAC businesses.</p>
 
-            <p>Most HVAC businesses run all three simultaneously. Pricing each correctly requires understanding what it actually costs to deliver each type of work, which is a job cost calculation, not an industry average lookup.</p>
+            <p>Most HVAC businesses run all three simultaneously. Pricing each correctly requires understanding what it actually costs to deliver each type of work. What it costs to deliver each type of work is a job cost calculation.</p>
+
+            <h2 id="hvac-labor-rate">Where your HVAC labor rate comes from</h2>
+            <p>If you want an HVAC labor rate calculator, start with the Hourly Labor Rate field in the calculator above. It takes your loaded cost per hour: wage plus payroll taxes, workers' comp, and benefits. The calculator fills in an example loaded cost for HVAC, built from the BLS median wage and the BLS construction burden, so replace it with your own. Overhead and margin go on top of that cost, and the results show your Suggested Charge and your profit per labor hour.</p>
+            <p>Consumer guides list HVAC labor at $75 to $150 an hour (HomeGuide, Jul 31, 2025, US) and $100 to $250 an hour (Angi, Aug 3, 2026, US). Those are customer prices, so use them to sanity-check a quote after you build it. The step-by-step formula for your own rate, from income target to billable hours, is in <a href="/blog/how-to-calculate-contractor-hourly-rate.html">how to calculate your contractor hourly rate</a>.</p>
 
             <h2 id="service-call">How to Price an HVAC Service Call</h2>
 
             <p>A service call has two components that must be priced separately even if they're presented to the customer as a single visit:</p>
 
             <p><strong>The diagnostic/trip charge:</strong> The fee for showing up, diagnosing the problem, and providing a repair recommendation. This covers your travel time, fuel, truck cost, and the skilled diagnostic labor before any repair work begins.</p>
+
+            <p>The three ways to bill the trip itself are compared in <a href="/blog/should-contractors-charge-for-drive-time.html">should contractors charge for drive time</a>.</p>
 
             <p>Published residential service-call fees we found run from about <strong>$50 to $210</strong>, and most fall between <strong>$85 and $125</strong>. That comes from 13 contractor price pages in CA, AZ, NJ, TX, NV, FL, OH, MN, CO, NY, and OK, listed under the flat-rate table below. Most of those pages are undated, so the prices are as posted when we captured them in October 2026. Several waive or credit the fee when the customer goes ahead with the repair. Commercial diagnostics we found ranged from <strong>$99 to $389</strong>: Comfort Time $99 (Santa Fe Springs, CA), MG HVAC $150 (Manalapan, NJ), Scottish-Tom $275 (Orange County, CA), and Hartzell's $389 for light commercial up to 15 tons (Kingfisher, OK).</p>
 
@@ -708,7 +731,7 @@
 
             <p><strong>The repair labor charge:</strong> Time and expertise applied to actually fixing the problem, beyond the diagnostic. This is billed either at your hourly rate or as a flat rate per repair type. Flat rate pricing is the industry standard for HVAC repair work and is covered in the next section.</p>
 
-            <p><strong>What HVAC labor bills at:</strong> Consumer guides put HVAC labor at <strong>$75 to $150 an hour</strong> (<a href="https://homeguide.com/costs/hvac-repair-cost" rel="noopener noreferrer" target="_blank">HomeGuide</a>, Jul 31, 2025, US) and <strong>$100 to $250 an hour</strong> (<a href="https://www.angi.com/articles/how-much-hvac-repair-cost.htm" rel="noopener noreferrer" target="_blank">Angi</a>, Aug 3, 2026, US). A-Class Heating &amp; Air quotes $85 to $150 an hour for Sacramento (<a href="https://a-classhvac.com/blog/emergency-hvac-cost-sacramento/" rel="noopener noreferrer" target="_blank">Sep 4, 2026</a>), and a Brooklyn shop posts $165 an hour (<a href="https://www.vincomechanical.com/rates-and-financing" rel="noopener noreferrer" target="_blank">Vinco Mechanical</a>, captured Oct 2026). Those are charge rates. In the calculator, Hourly Labor Rate is your loaded cost per hour, not your charge rate.</p>
+            <p><strong>What HVAC labor bills at:</strong> Consumer guides put HVAC labor at <strong>$75 to $150 an hour</strong> (<a href="https://homeguide.com/costs/hvac-repair-cost" rel="noopener noreferrer" target="_blank">HomeGuide</a>, Jul 31, 2025, US) and <strong>$100 to $250 an hour</strong> (<a href="https://www.angi.com/articles/how-much-hvac-repair-cost.htm" rel="noopener noreferrer" target="_blank">Angi</a>, Aug 3, 2026, US). A-Class Heating &amp; Air quotes $85 to $150 an hour for Sacramento (<a href="https://a-classhvac.com/blog/emergency-hvac-cost-sacramento/" rel="noopener noreferrer" target="_blank">Sep 4, 2026</a>), and a Brooklyn shop posts $165 an hour (<a href="https://www.vincomechanical.com/rates-and-financing" rel="noopener noreferrer" target="_blank">Vinco Mechanical</a>, captured Oct 2026). Those are charge rates. In the calculator, Hourly Labor Rate takes your loaded cost per hour.</p>
 
             <p>If your posted rate sits near the bottom of those ranges, work out what you actually need using our guide on <a href="/blog/how-to-calculate-contractor-hourly-rate.html">how to calculate your contractor hourly rate</a> before your next service call.</p>
 
@@ -821,7 +844,7 @@
 
             <p>Sources. Contractor price pages, captured Oct 1 to 3, 2026; prices as posted, pages undated unless a date is shown: <a href="https://www.absolutebestair.com/repair-pricing" rel="noopener noreferrer" target="_blank">Absolute Best Air</a> (McDonough, GA), <a href="https://www.acamericanair.pro/price-book" rel="noopener noreferrer" target="_blank">AC American Air</a> (Austin and San Antonio, TX), <a href="https://vegasac.com/pricing/" rel="noopener noreferrer" target="_blank">Orange Air</a> (Las Vegas, NV), <a href="https://renewmechanical.net/pricing-and-guarantees" rel="noopener noreferrer" target="_blank">Renew Mechanical</a> (Cincinnati, OH), <a href="https://northernonehour.com/blog/furnace-blower-motor-failure-signs-cost-minnesota/" rel="noopener noreferrer" target="_blank">Northern One Hour</a> (MN, Aug 4, 2026), <a href="https://www.mg-hvac.com/hvac-repair-price" rel="noopener noreferrer" target="_blank">MG HVAC</a> (Manalapan, NJ), <a href="https://www.frostyshvac.com/blog/why-flat-rate-hvac-pricing-is-better" rel="noopener noreferrer" target="_blank">Frosty's</a> (Coppell, TX, Mar 29, 2026), <a href="https://smarthomeairheat.com/lake-nona-ac-repair/" rel="noopener noreferrer" target="_blank">Smart Home Air &amp; Heat</a> (Orlando, FL), <a href="https://unicolorado.com/pricing/ac-repair-cost/" rel="noopener noreferrer" target="_blank">UniColorado</a> (Denver, CO, Feb 28, 2026), <a href="https://rushhvacservices.com/faq" rel="noopener noreferrer" target="_blank">Rush HVAC</a> (East Valley, AZ), <a href="https://www.vincomechanical.com/rates-and-financing" rel="noopener noreferrer" target="_blank">Vinco Mechanical</a> (Brooklyn, NY), <a href="https://a-classhvac.com/blog/emergency-hvac-cost-sacramento/" rel="noopener noreferrer" target="_blank">A-Class Heating &amp; Air</a> (Sacramento, CA, Sep 4, 2026), <a href="https://scottish-tom.com/commercial-service" rel="noopener noreferrer" target="_blank">Scottish-Tom</a> (Orange County, CA), <a href="https://hartzellsheatair.com/hvac-pricing-oklahoma/" rel="noopener noreferrer" target="_blank">Hartzell's</a> (Kingfisher, OK), <a href="https://www.fastacservice.com/comfort-time-heating-cooling/commercial-hvacr-service/commercial-air-conditioning-service/" rel="noopener noreferrer" target="_blank">Comfort Time</a> (Santa Fe Springs, CA). Consumer guide: <a href="https://homeguide.com/costs/thermostat-installation-cost" rel="noopener noreferrer" target="_blank">HomeGuide thermostat</a> (Aug 29, 2025, US).</p>
 
-            <p>Your own flat rate should come from your parts cost, your overhead, and your target margin. Use the observed ranges to sanity-check the result, not to set it.</p>
+            <p>Your own flat rate should come from your parts cost, your overhead, and your target margin. Set the price from your own costs, then use the observed ranges to sanity-check it.</p>
 
             <div class="callout">
               <p><strong>Build your own flat rates:</strong> The <a href="#calculator">Job Profit Calculator</a> can help. Enter the parts cost as materials, your estimated time as labor, and set your margin target to see what price produces your desired profit on each repair type.</p>
@@ -841,7 +864,7 @@
 
             <p>Enter refrigerant at the current invoice cost in Material Cost. It has carrying cost, handling risk, certification requirements, and price volatility.</p>
 
-            <p><strong>What R-410A costs right now:</strong> A 25-lb cylinder of R-410A sold for about $185 to $225 online on October 3, 2026, which is about $7 to $9 a pound (<a href="https://aaarefrigerant.com/r410a.html" rel="noopener noreferrer" target="_blank">AAA Refrigerant</a> $184.90, <a href="https://refrigerantscenter.com/products/r410a-refrigerants-25-lbs" rel="noopener noreferrer" target="_blank">Refrigerants Center</a> $217, <a href="https://supplyshop.com/products/r410a-refrigerant-25lb-cylinder" rel="noopener noreferrer" target="_blank">SupplyShop</a> $225; US). Your supplier price may differ, so check your last invoice. What contractors charge customers is a different number: Absolute Best Air posts $60 to $115 a pound (GA) and MG HVAC posts $150 a pound (NJ). Put your cost in the calculator, not the customer price.</p>
+            <p><strong>What R-410A costs right now:</strong> A 25-lb cylinder of R-410A sold for about $185 to $225 online on October 3, 2026, which is about $7 to $9 a pound (<a href="https://aaarefrigerant.com/r410a.html" rel="noopener noreferrer" target="_blank">AAA Refrigerant</a> $184.90, <a href="https://refrigerantscenter.com/products/r410a-refrigerants-25-lbs" rel="noopener noreferrer" target="_blank">Refrigerants Center</a> $217, <a href="https://supplyshop.com/products/r410a-refrigerant-25lb-cylinder" rel="noopener noreferrer" target="_blank">SupplyShop</a> $225; US). Your supplier price may differ, so check your last invoice. What contractors charge customers is a different number: Absolute Best Air posts $60 to $115 a pound (GA) and MG HVAC posts $150 a pound (NJ). Put your own cost in the calculator.</p>
 
             <p><strong>How to charge for R-410A in 2026:</strong></p>
 
@@ -851,7 +874,7 @@
 
             <p><em>Option 2, refrigerant on its own line:</em> List refrigerant on its own quote line, entered at your current invoice cost, and state 'Refrigerant billed at current cost at time of service.' This suits months when supplier cost moves. Put that sentence in your <a href="/blog/how-to-write-contractor-estimate.html">estimate</a>.</p>
 
-            <p><strong>For new R-454B and R-32 systems:</strong> Enter the current invoice cost, not an old R-410A cost. R-454B costs more per pound: 20-lb cylinders listed at $409 and $449.90 online on October 3, 2026, about $20 to $23 a pound (<a href="https://refrigerantscenter.com/products/r-454b-refrigerant-20lb" rel="noopener noreferrer" target="_blank">Refrigerants Center</a>, <a href="https://twistedrefrigerant.com/products/r-454b" rel="noopener noreferrer" target="_blank">Twisted Refrigerant</a>; US).</p>
+            <p><strong>For new R-454B and R-32 systems:</strong> Enter the current invoice cost for the refrigerant you are installing. R-454B costs more per pound: 20-lb cylinders listed at $409 and $449.90 online on October 3, 2026, about $20 to $23 a pound (<a href="https://refrigerantscenter.com/products/r-454b-refrigerant-20lb" rel="noopener noreferrer" target="_blank">Refrigerants Center</a>, <a href="https://twistedrefrigerant.com/products/r-454b" rel="noopener noreferrer" target="_blank">Twisted Refrigerant</a>; US).</p>
 
             <div class="callout">
               <p><strong>The leak finding rule:</strong> Before adding refrigerant to any system, find and repair the leak. This is both an EPA requirement and sound business practice. A recharge without leak repair is a temporary fix that will bring the customer back, but potentially with a dispute about why it needed recharging again so soon. Price the leak search and repair separately from the refrigerant charge.</p>
@@ -867,7 +890,7 @@
 
             <p>Sourcing, storage, delivery, warranty handling, and the risk of a damaged unit are real. They are covered by the job margin.</p>
 
-            <p><strong>Installation labor:</strong> Priced by system type and complexity. Here is what consumer cost guides tell homeowners to expect for installation labor. These are customer prices, not your cost, and they are national ranges:</p>
+            <p><strong>Installation labor:</strong> Priced by system type and complexity. Here is what consumer cost guides tell homeowners to expect for installation labor. These are national ranges of what customers pay:</p>
 
             <table class="data-table">
               <thead>
@@ -912,7 +935,7 @@
               </tbody>
             </table>
 
-            <p>We found no published figure for air handler or coil replacement labor on its own, or for each added mini-split zone. Your actual hours depend on site conditions, access, ductwork changes, and crew size. In the calculator, enter your hours and your loaded labor cost, not these customer prices.</p>
+            <p>We found no published figure for air handler or coil replacement labor on its own, or for each added mini-split zone. Your actual hours depend on site conditions, access, ductwork changes, and crew size. In the calculator, enter your hours and your loaded labor cost. When access, ductwork, or other site conditions change the job after the quote is signed, write the extra work on a <a href="/blog/contractor-change-order-scope-creep.html">change order template</a>.</p>
 
             <p><strong>Associated materials and supplies:</strong> Line sets, disconnect boxes, pad or bracket, drain lines, flue pipe, electrical connections, refrigerant for initial charge, filter, thermostat (if included). Enter each at what you pay.</p>
 
@@ -990,11 +1013,11 @@
               <li>Net profit: $1,569.80, a 25.0% margin after overhead</li>
             </ul>
 
-            <p>Before overhead, the same job shows a gross margin of 37.5% ($2,352.20 on $6,279.20, after labor, materials and fuel). That is gross margin, not net. Net is what's left after overhead, and the 25% here holds only if the example's 20% overhead is your real number. If your overhead is higher, enter it and the price goes up.</p>
+            <p>Before overhead, the same job shows a gross margin of 37.5% ($2,352.20 on $6,279.20, after labor, materials and fuel). That is gross margin. Net is what's left after overhead, and the 25% here holds only if the example's 20% overhead is your real number. If your overhead is higher, enter it and the price goes up.</p>
 
             <p>The equipment, refrigerant, and supplies all go in at cost. The 25% margin applies to the whole job, materials included.</p>
 
-            <h2 id="warranty">Warranty Callbacks: What You're Obligated to Do (And What You're Not)</h2>
+            <h2 id="warranty">Warranty callbacks and what you owe the customer</h2>
 
             <p>This is a topic HVAC techs and business owners get wrong in both directions: either giving away too much free labor out of misplaced obligation, or damaging customer relationships by refusing to stand behind legitimate work.</p>
 
@@ -1019,8 +1042,11 @@
 
             <h2 id="faq">Frequently Asked Questions</h2>
 
+            <h3>How do you price an HVAC job?</h3>
+            <p>Add your loaded labor cost for every hour the job takes, including diagnosis, a parts run, and permit time. Add materials at cost, the round-trip drive time, overhead, and fuel. Divide that total by one minus your target margin to get the price. For service calls, add a diagnostic fee and price repairs at a flat rate. For installs, price the whole ticket, as in the 4-ton example above.</p>
+
             <h3>How much should an HVAC technician charge per hour?</h3>
-            <p>Consumer guides put HVAC labor at $75 to $150 an hour (HomeGuide, Jul 31, 2025, US) and $100 to $250 an hour (Angi, Aug 3, 2026, US). Set your own rate from your costs and income target, not from those ranges. In the calculator, Hourly Labor Rate is your loaded cost, not your charge rate. Most HVAC service work is better priced flat-rate: in the ACCA's 2025 study, flat-rate shops averaged 7% net against 4% for other methods.</p>
+            <p>Consumer guides put HVAC labor at $75 to $150 an hour (HomeGuide, Jul 31, 2025, US) and $100 to $250 an hour (Angi, Aug 3, 2026, US). Set your own rate from your costs and income target, and use those ranges to sanity-check it. In the calculator, Hourly Labor Rate takes your loaded cost per hour. Most HVAC service work is better priced flat-rate: in the ACCA's 2025 study, flat-rate shops averaged 7% net against 4% for other methods.</p>
 
             <h3>How do I price refrigerant now that R-410A costs have changed?</h3>
             <p>Enter refrigerant at your current cost per pound times the pounds used. In October 2026, 25-lb R-410A cylinders sold online for about $7 to $9 a pound, and R-454B for about $20 to $23. Price volatility, handling, EPA certification, and replacement risk are reasons to keep the invoice cost current and to hold your margin. Consider listing refrigerant on its own quote line so a cost change is easy to see.</p>
@@ -1036,9 +1062,9 @@
 
             <h2 id="bottom-line">The Bottom Line</h2>
 
-            <p>The average HVAC shop nets about 6% (ACCA, 2025), so there is little room for guesswork. Build the price on actual job costs, not on what the last tech charged or what the customer expects. Service calls should carry a diagnostic fee plus flat-rate repair pricing. Enter equipment, parts, and refrigerant at your current cost and let the margin cover profit on them. Define warranty obligations in writing before the job begins.</p>
+            <p>The average HVAC shop nets about 6% (ACCA, 2025), so there is little room for guesswork. Build the price on actual job costs. Service calls should carry a diagnostic fee plus flat-rate repair pricing. Enter equipment, parts, and refrigerant at your current cost and let the margin cover profit on them. Define warranty obligations in writing before the job begins.</p>
 
-            <p>Before your next HVAC quote, run the job numbers through the <a href="#calculator">Job Profit Calculator</a>. Enter your labor, parts, equipment, and refrigerant costs, and your target margin. The calculator tells you what to charge the customer to hit that margin, not just to cover your costs.</p>
+            <p>Before your next HVAC quote, run the job numbers through the <a href="#calculator">Job Profit Calculator</a>. Enter your labor, parts, equipment, and refrigerant costs, and your target margin. The calculator tells you what to charge the customer to hit that margin after covering your costs.</p>
 
             <p>That number is the one that goes on the estimate.</p>
 
@@ -1055,6 +1081,11 @@
           <a href="/calculator">Job profit calculator<span>Same tool, any trade: plumber, electrician, HVAC, and more.</span></a>
           <a href="/blog/contractor-profit-margins-by-trade.html">Contractor profit margins by trade<span>Where HVAC margins typically land versus other trades.</span></a>
           <a href="/blog/how-to-mark-up-materials-as-a-contractor.html">Materials at cost<span>Enter equipment, parts, and refrigerant at what you pay.</span></a>
+          <a href="/blog/how-to-calculate-contractor-hourly-rate.html">How to calculate your contractor hourly rate<span>Build the loaded labor cost that goes in the Hourly Labor Rate field.</span></a>
+          <a href="/blog/should-contractors-charge-for-drive-time.html">Should contractors charge for drive time<span>Three ways to bill the trip, with the math on unpaid drive.</span></a>
+          <a href="/blog/should-contractors-waive-diagnostic-fee.html">Should you waive the diagnostic fee<span>Run the credit math before you give the fee back.</span></a>
+          <a href="/blog/how-to-price-furnace-repair.html">How to price furnace repair<span>A no-heat call priced on one ticket, with two worked examples.</span></a>
+          <a href="/blog/hvac-component-swap-vs-changeout.html">HVAC component swap versus changeout<span>Build the swap ticket and the changeout ticket side by side before you quote.</span></a>
         </div>
       </div>
     </section>

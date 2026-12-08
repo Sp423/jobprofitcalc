@@ -812,6 +812,12 @@ DERIVED[MARKUP] = markup_derived
 MARGINS = "contractor-profit-margins-by-trade.html"
 
 
+@example(MARGINS, "Example job, wage in the rate, 10% margin",
+         hours=5, workers=1, rate=60, materials=150, overhead=15, drive=0.5, fuel=12, margin=10)
+def _(r):
+    return std_lines(r)
+
+
 def margins_derived():
     before, after = 90000, 100000 * 1.05
     return {
@@ -1634,6 +1640,111 @@ def gen_derived():
 DERIVED[GEN] = gen_derived
 
 
+# ---- how-to-price-roof-heat-cable-installation.html -----------------------
+# Fuel stays outside the overhead base. Overhead is 20% of labor + drive labor
+# + materials. Cable and clips sit in Material Cost; the circuit is a second
+# quote with its own hours, rate, and materials.
+CABLE = "how-to-price-roof-heat-cable-installation.html"
+CABLE_LINE = dict(hours=3.0, workers=2, rate=48, materials=650, overhead=20,
+                  drive=0.5, fuel=12, margin=25)
+CABLE_CIRCUIT = dict(hours=2.0, workers=1, rate=55, materials=150, overhead=20,
+                     drive=0, fuel=0, margin=25)
+
+
+@example(CABLE, "Cable line, one-story eave", **CABLE_LINE)
+def _(r):
+    return std_lines(r)
+
+
+@example(CABLE, "Circuit line, dedicated GFCI", **CABLE_CIRCUIT)
+def _(r):
+    out = std_lines(r)
+    del out["fuel"]
+    return out
+
+
+def cable_derived():
+    cable = price_job(**CABLE_LINE)
+    circuit = price_job(**CABLE_CIRCUIT)
+    ticket = cable["price"] + circuit["price"]
+    ticket_cost = cable["total_cost"] + circuit["total_cost"]
+    ticket_profit = cable["profit"] + circuit["profit"]
+    per_foot = js_round(cable["price"] / 60)
+    assert cable["labor"] == 28800
+    assert cable["drive_labor"] == 4800
+    assert cable["materials"] == 65000
+    assert cable["direct"] == 98600
+    assert cable["overhead"] == 19720
+    assert cable["fuel"] == 1200
+    assert cable["total_cost"] == 119520
+    assert cable["price"] == 159360
+    assert cable["profit"] == 39840
+    assert circuit["labor"] == 11000
+    assert circuit["drive_labor"] == 0
+    assert circuit["materials"] == 15000
+    assert circuit["direct"] == 26000
+    assert circuit["overhead"] == 5200
+    assert circuit["total_cost"] == 31200
+    assert circuit["price"] == 41600
+    assert circuit["profit"] == 10400
+    assert ticket == 200960
+    assert ticket_cost == 150720
+    assert ticket_profit == 50240
+    assert per_foot == 2656
+    return {
+        "ticket total": usd(ticket),
+        "ticket cost": usd(ticket_cost),
+        "ticket profit": usd(ticket_profit),
+        "per foot of edge": usd(per_foot),
+    }
+
+
+DERIVED[CABLE] = cable_derived
+
+
+# ---- how-to-price-cold-weather-concrete.html ------------------------------
+# Fuel stays outside the overhead base. Overhead is 20% of labor + drive labor
+# + materials. Blanket rental, accelerator, hot water, and winter service sit
+# in Material Cost; cover and uncover hours sit in Estimated Hours.
+COLD = "how-to-price-cold-weather-concrete.html"
+COLD_JOB = dict(hours=3.0, workers=2, rate=48, materials=156, overhead=20,
+                drive=0.5, fuel=12, margin=25)
+
+
+@example(COLD, "Six-yard flatwork pour protection", **COLD_JOB)
+def _(r):
+    return std_lines(r)
+
+
+def cold_derived():
+    r = price_job(**COLD_JOB)
+    blankets = cents(2 * 10 * 3)  # 2 blankets x $10.00/day x 3 days
+    accel = cents(6 * 6)          # $6.00/yd x 6 yards
+    hot = cents(5 * 6)            # $5.00/yd x 6 yards
+    winter = cents(5 * 6)         # $5.00/yd x 6 yards
+    mat = blankets + accel + hot + winter
+    assert mat == 15600
+    assert r["labor"] == 28800
+    assert r["drive_labor"] == 4800
+    assert r["materials"] == 15600
+    assert r["direct"] == 49200
+    assert r["overhead"] == 9840
+    assert r["fuel"] == 1200
+    assert r["total_cost"] == 60240
+    assert r["price"] == 80320
+    assert r["profit"] == 20080
+    return {
+        "blanket rental": usd(blankets),
+        "accelerator": usd(accel),
+        "hot water": usd(hot),
+        "winter service": usd(winter),
+        "material cost total": usd(mat),
+    }
+
+
+DERIVED[COLD] = cold_derived
+
+
 # ---- how-to-price-sidewalk-snow-removal.html ------------------------------
 # Fuel stays outside the overhead base. Overhead is a percent of labor + drive labor + materials.
 WALK = "how-to-price-sidewalk-snow-removal.html"
@@ -2121,6 +2232,8 @@ POSTS = [
     ICE,
     SEC179,
     GEN,
+    CABLE,
+    COLD,
     WALK,
     NOHEAT,
     RATES,
@@ -2158,6 +2271,8 @@ STALE_EXEMPT = {
     ICE: _MATERIAL_MARKUP_FIELD,
     SEC179: _MATERIAL_MARKUP_FIELD,
     GEN: _MATERIAL_MARKUP_FIELD,
+    CABLE: _MATERIAL_MARKUP_FIELD,
+    COLD: _MATERIAL_MARKUP_FIELD,
     WALK: _MATERIAL_MARKUP_FIELD,
     NOHEAT: _MATERIAL_MARKUP_FIELD,
     RATES: _MATERIAL_MARKUP_FIELD,
@@ -2242,7 +2357,12 @@ STALE = {
         "28–32%", "15–30% above your cost", "your tax rates", "12–18 months", "18 months ago",
         "estimates based on industry data", "overhead, and taxes through the calculator",
         "almost certainly underpricing",
-        "7.9% to 8.4%"],
+        "7.9% to 8.4%",
+        "7.6% to 8.4%",
+        "4.8% to 6.0%",
+        "tax year 2022",
+        "22co51ccr.xlsx",
+        "plumbing and HVAC at 4.8%"],
     MARKUP: [
         "15–30% markup on materials is standard", "20–35%", "20–30%", "15–25%", "15–20%",
         "25–35%", "typically 10–15%", "set your markup percentage", "uses markup on cost",

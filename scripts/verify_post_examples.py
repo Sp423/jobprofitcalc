@@ -1601,6 +1601,68 @@ def sec179_derived():
 DERIVED[SEC179] = sec179_derived
 
 
+# ---- how-to-price-roof-heat-cable-installation.html -----------------------
+# Fuel stays outside the overhead base. Overhead is 20% of labor + drive labor
+# + materials. Cable and clips sit in Material Cost; the circuit is a second
+# quote with its own hours, rate, and materials.
+CABLE = "how-to-price-roof-heat-cable-installation.html"
+CABLE_LINE = dict(hours=3.0, workers=2, rate=48, materials=650, overhead=20,
+                  drive=0.5, fuel=12, margin=25)
+CABLE_CIRCUIT = dict(hours=2.0, workers=1, rate=55, materials=150, overhead=20,
+                     drive=0, fuel=0, margin=25)
+
+
+@example(CABLE, "Cable line, one-story eave", **CABLE_LINE)
+def _(r):
+    return std_lines(r)
+
+
+@example(CABLE, "Circuit line, dedicated GFCI", **CABLE_CIRCUIT)
+def _(r):
+    out = std_lines(r)
+    del out["fuel"]
+    return out
+
+
+def cable_derived():
+    cable = price_job(**CABLE_LINE)
+    circuit = price_job(**CABLE_CIRCUIT)
+    ticket = cable["price"] + circuit["price"]
+    ticket_cost = cable["total_cost"] + circuit["total_cost"]
+    ticket_profit = cable["profit"] + circuit["profit"]
+    per_foot = js_round(cable["price"] / 60)
+    assert cable["labor"] == 28800
+    assert cable["drive_labor"] == 4800
+    assert cable["materials"] == 65000
+    assert cable["direct"] == 98600
+    assert cable["overhead"] == 19720
+    assert cable["fuel"] == 1200
+    assert cable["total_cost"] == 119520
+    assert cable["price"] == 159360
+    assert cable["profit"] == 39840
+    assert circuit["labor"] == 11000
+    assert circuit["drive_labor"] == 0
+    assert circuit["materials"] == 15000
+    assert circuit["direct"] == 26000
+    assert circuit["overhead"] == 5200
+    assert circuit["total_cost"] == 31200
+    assert circuit["price"] == 41600
+    assert circuit["profit"] == 10400
+    assert ticket == 200960
+    assert ticket_cost == 150720
+    assert ticket_profit == 50240
+    assert per_foot == 2656
+    return {
+        "ticket total": usd(ticket),
+        "ticket cost": usd(ticket_cost),
+        "ticket profit": usd(ticket_profit),
+        "per foot of edge": usd(per_foot),
+    }
+
+
+DERIVED[CABLE] = cable_derived
+
+
 # ---- how-to-price-cold-weather-concrete.html ------------------------------
 # Fuel stays outside the overhead base. Overhead is 20% of labor + drive labor
 # + materials. Blanket rental, accelerator, hot water, and winter service sit
@@ -2130,6 +2192,7 @@ POSTS = [
     TARP,
     ICE,
     SEC179,
+    CABLE,
     COLD,
     WALK,
     NOHEAT,
@@ -2167,6 +2230,7 @@ STALE_EXEMPT = {
     TARP: _MATERIAL_MARKUP_FIELD,
     ICE: _MATERIAL_MARKUP_FIELD,
     SEC179: _MATERIAL_MARKUP_FIELD,
+    CABLE: _MATERIAL_MARKUP_FIELD,
     COLD: _MATERIAL_MARKUP_FIELD,
     WALK: _MATERIAL_MARKUP_FIELD,
     NOHEAT: _MATERIAL_MARKUP_FIELD,

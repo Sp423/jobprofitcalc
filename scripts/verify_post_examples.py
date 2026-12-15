@@ -812,6 +812,12 @@ DERIVED[MARKUP] = markup_derived
 MARGINS = "contractor-profit-margins-by-trade.html"
 
 
+@example(MARGINS, "Example job, wage in the rate, 10% margin",
+         hours=5, workers=1, rate=60, materials=150, overhead=15, drive=0.5, fuel=12, margin=10)
+def _(r):
+    return std_lines(r)
+
+
 def margins_derived():
     before, after = 90000, 100000 * 1.05
     return {
@@ -1632,6 +1638,231 @@ def wh_derived():
 DERIVED[WH] = wh_derived
 
 
+# ---- how-to-price-a-snow-removal-contract.html ----------------------------
+# Reuses the October 13, 2026 seasonal 20-visit ticket. A prepay cut is a
+# price-side discount; the cost stack is unchanged. Fuel stays outside the
+# overhead base. Material Markup is 0.
+PREPAY = "how-to-price-a-snow-removal-contract.html"
+PREPAY_SEASON = dict(hours=20, workers=1, rate=38, materials=400, overhead=20,
+                     drive=5, fuel=360, margin=25)
+
+
+@example(PREPAY, "Labeled example seasonal number (Oct 13 ticket)", **PREPAY_SEASON)
+def _(r):
+    return std_lines(r)
+
+
+def prepay_derived():
+    season = price_job(**PREPAY_SEASON)
+    assert season["labor"] == 76000
+    assert season["drive_labor"] == 19000
+    assert season["materials"] == 40000
+    assert season["direct"] == 135000
+    assert season["overhead"] == 27000
+    assert season["fuel"] == 36000
+    assert season["total_cost"] == 198000
+    assert season["price"] == 264000
+    assert season["profit"] == 66000
+    per_visit = season["total_cost"] // 20
+    assert per_visit == 9900
+    cut5 = js_round(season["price"] * 0.05)
+    prepaid5 = season["price"] - cut5
+    profit5 = prepaid5 - season["total_cost"]
+    cut10 = js_round(season["price"] * 0.10)
+    prepaid10 = season["price"] - cut10
+    profit10 = prepaid10 - season["total_cost"]
+    assert cut5 == 13200
+    assert prepaid5 == 250800
+    assert profit5 == 52800
+    assert cut10 == 26400
+    assert prepaid10 == 237600
+    assert profit10 == 39600
+    rerun_1667 = price_job(**{**PREPAY_SEASON, "margin": 16.67})
+    rerun_2105 = price_job(**{**PREPAY_SEASON, "margin": 21.05})
+    one_sixth = js_round(season["total_cost"] / (5 / 6))
+    assert rerun_1667["price"] == 237610
+    assert rerun_2105["price"] == 250792
+    assert one_sixth == 237600
+    cost25 = 25 * per_visit
+    cost26 = 26 * per_visit
+    cost24 = 24 * per_visit
+    return {
+        "per-visit cost": usd(per_visit),
+        "5% discount": usd(cut5),
+        "5% prepaid price": usd(prepaid5),
+        "5% remaining profit": usd(profit5),
+        "5% remaining margin": "{:.2f}%".format(profit5 / prepaid5 * 100),
+        "5% profit given up": usd(season["profit"] - profit5),
+        "10% discount": usd(cut10),
+        "10% prepaid price": usd(prepaid10),
+        "10% remaining profit": usd(profit10),
+        "10% remaining margin": "{:.2f}%".format(profit10 / prepaid10 * 100),
+        "10% profit given up": usd(season["profit"] - profit10),
+        "full price break-even": "{:.2f} visits".format(season["price"] / per_visit),
+        "5% cut break-even": "{:.2f} visits".format(prepaid5 / per_visit),
+        "10% cut break-even": "{:.2f} visits".format(prepaid10 / per_visit),
+        "5% cut, 25 visits cost": usd(cost25),
+        "5% cut, 25 visits profit": usd(prepaid5 - cost25),
+        "5% cut, 26 visits cost": usd(cost26),
+        "5% cut, 26 visits profit": usd(prepaid5 - cost26),
+        "10% cut, 24 visits cost": usd(cost24),
+        "10% cut, 24 visits profit": usd(prepaid10 - cost24),
+        "10% cut, 25 visits profit": usd(prepaid10 - cost25),
+        "16.67% margin rerun price": usd(rerun_1667["price"]),
+        "21.05% margin rerun price": usd(rerun_2105["price"]),
+        "one-sixth prepaid price": usd(one_sixth),
+        "ceiling cut": "{:.2f}%".format(season["profit"] / season["price"] * 100),
+        "ceiling prepaid price": usd(season["total_cost"]),
+    }
+
+
+DERIVED[PREPAY] = prepay_derived
+
+
+# ---- how-to-price-standby-generator-installation.html ---------------------
+# Fuel stays outside the overhead base. Overhead is 20% of labor + drive labor
+# + materials. Material Markup is 0.
+GEN = "how-to-price-standby-generator-installation.html"
+GEN_JOB = dict(hours=8.0, workers=2, rate=48, materials=8000, overhead=20,
+               drive=0.5, fuel=12, margin=25)
+
+
+@example(GEN, "Daytime install on a mid-size unit", **GEN_JOB)
+def _(r):
+    return std_lines(r)
+
+
+def gen_derived():
+    r = price_job(**GEN_JOB)
+    assert r["labor"] == 76800
+    assert r["drive_labor"] == 4800
+    assert r["materials"] == 800000
+    assert r["direct"] == 881600
+    assert r["overhead"] == 176320
+    assert r["fuel"] == 1200
+    assert r["total_cost"] == 1059120
+    assert r["price"] == 1412160
+    assert r["profit"] == 353040
+    le_bros = cents(12500)
+    wolf_24 = cents(17300)
+    gap = wolf_24 - le_bros
+    assert gap == 480000
+    return {
+        "shop package gap": usd0(gap),
+        "example price": usd(r["price"]),
+        "le bros 24 kW": usd0(le_bros),
+        "wolf river 24 kW": usd0(wolf_24),
+    }
+
+
+DERIVED[GEN] = gen_derived
+
+
+# ---- how-to-price-roof-heat-cable-installation.html -----------------------
+# Fuel stays outside the overhead base. Overhead is 20% of labor + drive labor
+# + materials. Cable and clips sit in Material Cost; the circuit is a second
+# quote with its own hours, rate, and materials.
+CABLE = "how-to-price-roof-heat-cable-installation.html"
+CABLE_LINE = dict(hours=3.0, workers=2, rate=48, materials=650, overhead=20,
+                  drive=0.5, fuel=12, margin=25)
+CABLE_CIRCUIT = dict(hours=2.0, workers=1, rate=55, materials=150, overhead=20,
+                     drive=0, fuel=0, margin=25)
+
+
+@example(CABLE, "Cable line, one-story eave", **CABLE_LINE)
+def _(r):
+    return std_lines(r)
+
+
+@example(CABLE, "Circuit line, dedicated GFCI", **CABLE_CIRCUIT)
+def _(r):
+    out = std_lines(r)
+    del out["fuel"]
+    return out
+
+
+def cable_derived():
+    cable = price_job(**CABLE_LINE)
+    circuit = price_job(**CABLE_CIRCUIT)
+    ticket = cable["price"] + circuit["price"]
+    ticket_cost = cable["total_cost"] + circuit["total_cost"]
+    ticket_profit = cable["profit"] + circuit["profit"]
+    per_foot = js_round(cable["price"] / 60)
+    assert cable["labor"] == 28800
+    assert cable["drive_labor"] == 4800
+    assert cable["materials"] == 65000
+    assert cable["direct"] == 98600
+    assert cable["overhead"] == 19720
+    assert cable["fuel"] == 1200
+    assert cable["total_cost"] == 119520
+    assert cable["price"] == 159360
+    assert cable["profit"] == 39840
+    assert circuit["labor"] == 11000
+    assert circuit["drive_labor"] == 0
+    assert circuit["materials"] == 15000
+    assert circuit["direct"] == 26000
+    assert circuit["overhead"] == 5200
+    assert circuit["total_cost"] == 31200
+    assert circuit["price"] == 41600
+    assert circuit["profit"] == 10400
+    assert ticket == 200960
+    assert ticket_cost == 150720
+    assert ticket_profit == 50240
+    assert per_foot == 2656
+    return {
+        "ticket total": usd(ticket),
+        "ticket cost": usd(ticket_cost),
+        "ticket profit": usd(ticket_profit),
+        "per foot of edge": usd(per_foot),
+    }
+
+
+DERIVED[CABLE] = cable_derived
+
+
+# ---- how-to-price-cold-weather-concrete.html ------------------------------
+# Fuel stays outside the overhead base. Overhead is 20% of labor + drive labor
+# + materials. Blanket rental, accelerator, hot water, and winter service sit
+# in Material Cost; cover and uncover hours sit in Estimated Hours.
+COLD = "how-to-price-cold-weather-concrete.html"
+COLD_JOB = dict(hours=3.0, workers=2, rate=48, materials=156, overhead=20,
+                drive=0.5, fuel=12, margin=25)
+
+
+@example(COLD, "Six-yard flatwork pour protection", **COLD_JOB)
+def _(r):
+    return std_lines(r)
+
+
+def cold_derived():
+    r = price_job(**COLD_JOB)
+    blankets = cents(2 * 10 * 3)  # 2 blankets x $10.00/day x 3 days
+    accel = cents(6 * 6)          # $6.00/yd x 6 yards
+    hot = cents(5 * 6)            # $5.00/yd x 6 yards
+    winter = cents(5 * 6)         # $5.00/yd x 6 yards
+    mat = blankets + accel + hot + winter
+    assert mat == 15600
+    assert r["labor"] == 28800
+    assert r["drive_labor"] == 4800
+    assert r["materials"] == 15600
+    assert r["direct"] == 49200
+    assert r["overhead"] == 9840
+    assert r["fuel"] == 1200
+    assert r["total_cost"] == 60240
+    assert r["price"] == 80320
+    assert r["profit"] == 20080
+    return {
+        "blanket rental": usd(blankets),
+        "accelerator": usd(accel),
+        "hot water": usd(hot),
+        "winter service": usd(winter),
+        "material cost total": usd(mat),
+    }
+
+
+DERIVED[COLD] = cold_derived
+
+
 # ---- how-to-price-sidewalk-snow-removal.html ------------------------------
 # Fuel stays outside the overhead base. Overhead is a percent of labor + drive labor + materials.
 WALK = "how-to-price-sidewalk-snow-removal.html"
@@ -2119,6 +2350,10 @@ POSTS = [
     ICE,
     SEC179,
     WH,
+    PREPAY,
+    GEN,
+    CABLE,
+    COLD,
     WALK,
     NOHEAT,
     RATES,
@@ -2156,6 +2391,10 @@ STALE_EXEMPT = {
     ICE: _MATERIAL_MARKUP_FIELD,
     SEC179: _MATERIAL_MARKUP_FIELD,
     WH: _MATERIAL_MARKUP_FIELD,
+    PREPAY: _MATERIAL_MARKUP_FIELD,
+    GEN: _MATERIAL_MARKUP_FIELD,
+    CABLE: _MATERIAL_MARKUP_FIELD,
+    COLD: _MATERIAL_MARKUP_FIELD,
     WALK: _MATERIAL_MARKUP_FIELD,
     NOHEAT: _MATERIAL_MARKUP_FIELD,
     RATES: _MATERIAL_MARKUP_FIELD,
@@ -2240,7 +2479,12 @@ STALE = {
         "28–32%", "15–30% above your cost", "your tax rates", "12–18 months", "18 months ago",
         "estimates based on industry data", "overhead, and taxes through the calculator",
         "almost certainly underpricing",
-        "7.9% to 8.4%"],
+        "7.9% to 8.4%",
+        "7.6% to 8.4%",
+        "4.8% to 6.0%",
+        "tax year 2022",
+        "22co51ccr.xlsx",
+        "plumbing and HVAC at 4.8%"],
     MARKUP: [
         "15–30% markup on materials is standard", "20–35%", "20–30%", "15–25%", "15–20%",
         "25–35%", "typically 10–15%", "set your markup percentage", "uses markup on cost",

@@ -1638,6 +1638,64 @@ def wh_derived():
 DERIVED[WH] = wh_derived
 
 
+# ---- how-to-price-construction-heater-rental.html -------------------------
+# Fuel stays outside the overhead base. Overhead is 15% of labor + drive labor
+# + materials. Material Markup is 0. Heater rental and propane gallons sit in
+# Material Cost; refill and check hours stay on their own line.
+HEAT = "how-to-price-construction-heater-rental.html"
+HEAT_JOB = dict(hours=14, workers=1, rate=42, materials=2234.81, overhead=15,
+                drive=12, fuel=84, margin=20)
+HEAT_NO_PROPANE = dict(hours=14, workers=1, rate=42, materials=260, overhead=15,
+                       drive=12, fuel=84, margin=20)
+
+
+@example(HEAT, "Four weeks of heat in the Milwaukee area", **HEAT_JOB)
+def _(r):
+    out = std_lines(r)
+    out["material markup"] = usd(0)
+    return out
+
+
+@example(HEAT, "Same ticket without propane", **HEAT_NO_PROPANE)
+def _(r):
+    return {"price without propane": usd(r["price"])}
+
+
+def heat_derived():
+    r = price_job(**HEAT_JOB)
+    no_prop = price_job(**HEAT_NO_PROPANE)
+    gap = r["price"] - no_prop["price"]
+    gallons = 672 * 125000 / 91452
+    propane_wi = js_round(gallons * 2.150 * 100)
+    propane_ne = js_round(918.5146 * 3.884 * 100)
+    region_gap = propane_ne - propane_wi
+    assert r["labor"] == 58800
+    assert r["drive_labor"] == 50400
+    assert r["materials"] == 223481
+    assert r["direct"] == 332681
+    assert r["overhead"] == 49902
+    assert r["fuel"] == 8400
+    assert r["total_cost"] == 390983
+    assert r["price"] == 488729
+    assert r["profit"] == 97746
+    assert no_prop["price"] == 204850
+    assert gap == 283879
+    assert propane_wi == 197481
+    assert propane_ne == 356751
+    assert region_gap == 159270
+    return {
+        "propane wisconsin": usd(propane_wi),
+        "propane new england": usd(propane_ne),
+        "region propane gap": usd(region_gap),
+        "without propane gap": usd(gap),
+        "net profit": usd(r["profit"]),
+        "suggested charge": usd(r["price"]),
+    }
+
+
+DERIVED[HEAT] = heat_derived
+
+
 # ---- how-to-price-a-snow-removal-contract.html ----------------------------
 # Reuses the October 13, 2026 seasonal 20-visit ticket. A prepay cut is a
 # price-side discount; the cost stack is unchanged. Fuel stays outside the
@@ -2350,6 +2408,7 @@ POSTS = [
     ICE,
     SEC179,
     WH,
+    HEAT,
     PREPAY,
     GEN,
     CABLE,
@@ -2391,6 +2450,7 @@ STALE_EXEMPT = {
     ICE: _MATERIAL_MARKUP_FIELD,
     SEC179: _MATERIAL_MARKUP_FIELD,
     WH: _MATERIAL_MARKUP_FIELD,
+    HEAT: _MATERIAL_MARKUP_FIELD,
     PREPAY: _MATERIAL_MARKUP_FIELD,
     GEN: _MATERIAL_MARKUP_FIELD,
     CABLE: _MATERIAL_MARKUP_FIELD,

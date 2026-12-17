@@ -1601,6 +1601,43 @@ def sec179_derived():
 DERIVED[SEC179] = sec179_derived
 
 
+# ---- how-to-price-water-heater-replacement.html ---------------------------
+# Fuel stays outside the overhead base. Overhead is 20% of labor + drive labor
+# + materials. Material Markup is 0. Tank and fittings sit in Material Cost;
+# labor hours stay on their own line.
+WH = "how-to-price-water-heater-replacement.html"
+WH_JOB = dict(hours=3.0, workers=1, rate=48, materials=1000, overhead=20,
+              drive=0.5, fuel=12, margin=25)
+
+
+@example(WH, "Daytime 40-gallon gas swap", **WH_JOB)
+def _(r):
+    out = std_lines(r)
+    out["material markup"] = usd(0)
+    return out
+
+
+def wh_derived():
+    r = price_job(**WH_JOB)
+    gap = cents(2703) - cents(1575)
+    assert r["labor"] == 14400
+    assert r["drive_labor"] == 2400
+    assert r["materials"] == 100000
+    assert r["direct"] == 116800
+    assert r["overhead"] == 23360
+    assert r["fuel"] == 1200
+    assert r["total_cost"] == 141360
+    assert r["price"] == 188480
+    assert r["profit"] == 47120
+    assert gap == 112800
+    return {
+        "wellmann vs arc 40-gal gas gap": usd0(gap),
+    }
+
+
+DERIVED[WH] = wh_derived
+
+
 # ---- how-to-price-a-snow-removal-contract.html ----------------------------
 # Reuses the October 13, 2026 seasonal 20-visit ticket. A prepay cut is a
 # price-side discount; the cost stack is unchanged. Fuel stays outside the
@@ -2312,6 +2349,7 @@ POSTS = [
     TARP,
     ICE,
     SEC179,
+    WH,
     PREPAY,
     GEN,
     CABLE,
@@ -2352,6 +2390,7 @@ STALE_EXEMPT = {
     TARP: _MATERIAL_MARKUP_FIELD,
     ICE: _MATERIAL_MARKUP_FIELD,
     SEC179: _MATERIAL_MARKUP_FIELD,
+    WH: _MATERIAL_MARKUP_FIELD,
     PREPAY: _MATERIAL_MARKUP_FIELD,
     GEN: _MATERIAL_MARKUP_FIELD,
     CABLE: _MATERIAL_MARKUP_FIELD,

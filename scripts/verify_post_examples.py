@@ -2450,6 +2450,109 @@ def furnace_derived():
 DERIVED[FURNACE] = furnace_derived
 
 
+# ---- how-to-price-ev-charger-installation.html ----------------------------
+# Fuel stays outside the overhead base. Overhead is 20% of labor + drive labor
+# + materials. Material Markup is 0. Charger, breaker, lockout, wire, conduit,
+# fittings, junction box, permit, shipping, and the small-parts allowance sit
+# in Material Cost; on-site hours stay on their own line.
+CHARGER = "how-to-price-ev-charger-installation.html"
+CHARGER_JOB = dict(hours=5.0, workers=1, rate=55, materials=868.14,
+                   overhead=20, drive=1.5, fuel=18, margin=20)
+CHARGER_SUPPLIED = dict(hours=5.0, workers=1, rate=55, materials=419.14,
+                        overhead=20, drive=1.5, fuel=18, margin=20)
+CHARGER_NO_PERMIT = dict(hours=5.0, workers=1, rate=55, materials=673.26,
+                         overhead=20, drive=1.5, fuel=18, margin=20)
+CHARGER_ONE_WAY = dict(hours=5.0, workers=1, rate=55, materials=868.14,
+                       overhead=20, drive=0.75, fuel=18, margin=20)
+
+
+@example(CHARGER, "Hardwired charger in Portland", **CHARGER_JOB)
+def _(r):
+    return std_lines(r)
+
+
+@example(CHARGER, "Same job, customer-supplied charger", **CHARGER_SUPPLIED)
+def _(r):
+    return {
+        "materials without charger": usd(r["materials"]),
+        "overhead without charger": usd(r["overhead"]),
+        "total cost without charger": usd(r["total_cost"]),
+        "price without charger": usd(r["price"]),
+        "profit without charger": usd(r["profit"]),
+        "profit per labor hour without charger": usd(r["profit_per_labor_hour"]),
+    }
+
+
+@example(CHARGER, "Same job without the permit", **CHARGER_NO_PERMIT)
+def _(r):
+    return {
+        "materials without permit": usd(r["materials"]),
+        "overhead without permit": usd(r["overhead"]),
+        "total cost without permit": usd(r["total_cost"]),
+        "price without permit": usd(r["price"]),
+    }
+
+
+@example(CHARGER, "Same job counting drive one way", **CHARGER_ONE_WAY)
+def _(r):
+    return {
+        "drive labor one way": usd(r["drive_labor"]),
+        "overhead one way": usd(r["overhead"]),
+        "total cost one way": usd(r["total_cost"]),
+        "price one way": usd(r["price"]),
+    }
+
+
+def charger_derived():
+    r = price_job(**CHARGER_JOB)
+    supplied = price_job(**CHARGER_SUPPLIED)
+    no_permit = price_job(**CHARGER_NO_PERMIT)
+    one_way = price_job(**CHARGER_ONE_WAY)
+    profit_drop = r["profit"] - supplied["profit"]
+    permit_drop = r["price"] - no_permit["price"]
+    quoted_without_permit_profit = no_permit["price"] - r["total_cost"]
+    drive_drop = r["price"] - one_way["price"]
+    assert r["labor"] == 27500
+    assert r["drive_labor"] == 8250
+    assert r["materials"] == 86814
+    assert r["direct"] == 122564
+    assert r["overhead"] == 24513
+    assert r["fuel"] == 1800
+    assert r["total_cost"] == 148877
+    assert r["price"] == 186096
+    assert r["profit"] == 37219
+    assert r["profit_per_labor_hour"] == 7444
+    assert supplied["materials"] == 41914
+    assert supplied["overhead"] == 15533
+    assert supplied["total_cost"] == 94997
+    assert supplied["price"] == 118746
+    assert supplied["profit"] == 23749
+    assert supplied["profit_per_labor_hour"] == 4750
+    assert no_permit["materials"] == 67326
+    assert no_permit["overhead"] == 20615
+    assert no_permit["total_cost"] == 125491
+    assert no_permit["price"] == 156864
+    assert one_way["drive_labor"] == 4125
+    assert one_way["overhead"] == 23688
+    assert one_way["total_cost"] == 143927
+    assert one_way["price"] == 179909
+    assert profit_drop == 13470
+    assert permit_drop == 29232
+    assert quoted_without_permit_profit == 7987
+    assert drive_drop == 6187
+    return {
+        "suggested charge": usd(r["price"]),
+        "net profit": usd(r["profit"]),
+        "profit per labor hour": usd(r["profit_per_labor_hour"]),
+        "supplied-unit profit drop": usd(profit_drop),
+        "permit drop": usd(permit_drop),
+        "profit if permit left off the quote": usd(quoted_without_permit_profit),
+        "one-way drive drop": usd(drive_drop),
+    }
+
+
+DERIVED[CHARGER] = charger_derived
+
 
 # Strings from the old engine that must not appear in any post in scope.
 POSTS = [
@@ -2494,6 +2597,7 @@ POSTS = [
     WALK,
     NOHEAT,
     RATES,
+    CHARGER,
 ]
 STALE_EVERYWHERE = [
     "SE + State Tax", "SE Tax (on costs)", "State Tax (on costs)", "SE Tax Rate",
@@ -2538,6 +2642,7 @@ STALE_EXEMPT = {
     NOHEAT: _MATERIAL_MARKUP_FIELD,
     RATES: _MATERIAL_MARKUP_FIELD,
     SNOW: _MATERIAL_MARKUP_FIELD,
+    CHARGER: _MATERIAL_MARKUP_FIELD,
 }
 # Old example figures that must be gone after the rerun.
 STALE = {

@@ -1773,6 +1773,94 @@ def furnace_repl_derived():
 DERIVED[FURNACE_REPL] = furnace_repl_derived
 
 
+# ---- how-to-price-water-softener-installation.html ------------------------
+# Fuel stays outside the overhead base. Overhead is 20% of labor + drive labor
+# + materials. Material Markup is 0. Softener, fittings, pipe, drain tubing,
+# bonding, salt, permit, disposal, shipping, and allowance sit in Material
+# Cost; on-site hours stay on their own line.
+SOFTENER = "how-to-price-water-softener-installation.html"
+SOFTENER_JOB = dict(hours=5.0, workers=1, rate=60, materials=1412.39,
+                    overhead=20, drive=1.5, fuel=20, margin=20)
+SOFTENER_CUST = dict(hours=5.0, workers=1, rate=60, materials=474.39,
+                     overhead=20, drive=1.5, fuel=20, margin=20)
+SOFTENER_NO_BOND = dict(hours=5.0, workers=1, rate=60, materials=1369.84,
+                        overhead=20, drive=1.5, fuel=20, margin=20)
+
+
+@example(SOFTENER, "San Antonio garage swap, shop-supplied unit", **SOFTENER_JOB)
+def _(r):
+    return std_lines(r)
+
+
+@example(SOFTENER, "Same house, customer-supplied softener", **SOFTENER_CUST)
+def _(r):
+    return {
+        "materials customer": usd(r["materials"]),
+        "overhead customer": usd(r["overhead"]),
+        "total cost customer": usd(r["total_cost"]),
+        "price customer": usd(r["price"]),
+        "profit customer": usd(r["profit"]),
+        "profit per labor hour customer": usd(r["profit_per_labor_hour"]),
+    }
+
+
+@example(SOFTENER, "Same ticket without bonding jumper", **SOFTENER_NO_BOND)
+def _(r):
+    return {
+        "materials without bonding": usd(r["materials"]),
+        "overhead without bonding": usd(r["overhead"]),
+        "total cost without bonding": usd(r["total_cost"]),
+        "price without bonding": usd(r["price"]),
+    }
+
+
+def softener_derived():
+    r = price_job(**SOFTENER_JOB)
+    cust = price_job(**SOFTENER_CUST)
+    no_bond = price_job(**SOFTENER_NO_BOND)
+    bond_drop = r["price"] - no_bond["price"]
+    jumper_anyway = no_bond["price"] - r["total_cost"]
+    bond_parts = cents(11.24) + cents(21.36) + cents(9.95)
+    assert r["labor"] == 30000
+    assert r["drive_labor"] == 9000
+    assert r["materials"] == 141239
+    assert r["direct"] == 180239
+    assert r["overhead"] == 36048
+    assert r["fuel"] == 2000
+    assert r["total_cost"] == 218287
+    assert r["price"] == 272859
+    assert r["profit"] == 54572
+    assert r["profit_per_labor_hour"] == 10914
+    assert cust["materials"] == 47439
+    assert cust["overhead"] == 17288
+    assert cust["total_cost"] == 105727
+    assert cust["price"] == 132159
+    assert cust["profit"] == 26432
+    assert cust["profit_per_labor_hour"] == 5286
+    assert no_bond["materials"] == 136984
+    assert no_bond["overhead"] == 35197
+    assert no_bond["total_cost"] == 213181
+    assert no_bond["price"] == 266476
+    assert bond_drop == 6383
+    assert jumper_anyway == 48189
+    assert bond_parts == 4255
+    return {
+        "suggested charge": usd(r["price"]),
+        "net profit": usd(r["profit"]),
+        "profit per labor hour": usd(r["profit_per_labor_hour"]),
+        "customer suggested charge": usd(cust["price"]),
+        "customer net profit": usd(cust["profit"]),
+        "customer profit per labor hour": usd(cust["profit_per_labor_hour"]),
+        "bonding price drop": usd(bond_drop),
+        "profit if jumper installed anyway": usd(jumper_anyway),
+        "bonding parts": usd(bond_parts),
+        "customer material cost": usd(cust["materials"]),
+    }
+
+
+DERIVED[SOFTENER] = softener_derived
+
+
 # ---- how-to-price-a-snow-removal-contract.html ----------------------------
 # Reuses the October 13, 2026 seasonal 20-visit ticket. A prepay cut is a
 # price-side discount; the cost stack is unchanged. Fuel stays outside the
@@ -2487,6 +2575,7 @@ POSTS = [
     WH,
     HEAT,
     FURNACE_REPL,
+    SOFTENER,
     PREPAY,
     GEN,
     CABLE,
@@ -2530,6 +2619,7 @@ STALE_EXEMPT = {
     WH: _MATERIAL_MARKUP_FIELD,
     HEAT: _MATERIAL_MARKUP_FIELD,
     FURNACE_REPL: _MATERIAL_MARKUP_FIELD,
+    SOFTENER: _MATERIAL_MARKUP_FIELD,
     PREPAY: _MATERIAL_MARKUP_FIELD,
     GEN: _MATERIAL_MARKUP_FIELD,
     CABLE: _MATERIAL_MARKUP_FIELD,

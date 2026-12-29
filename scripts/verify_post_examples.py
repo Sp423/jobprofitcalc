@@ -1696,6 +1696,83 @@ def heat_derived():
 DERIVED[HEAT] = heat_derived
 
 
+# ---- how-to-price-furnace-replacement.html --------------------------------
+# Fuel stays outside the overhead base. Overhead is 20% of labor + drive labor
+# + materials. Material Markup is 0. Furnace, install kit, permit, and disposal
+# sit in Material Cost; on-site hours stay on their own line.
+FURNACE_REPL = "how-to-price-furnace-replacement.html"
+FURNACE_REPL_JOB = dict(hours=6, workers=2, rate=45, materials=1733.52,
+                        overhead=20, drive=1.5, fuel=18, margin=20)
+FURNACE_REPL_NO_FEES = dict(hours=6, workers=2, rate=45, materials=1497.00,
+                            overhead=20, drive=1.5, fuel=18, margin=20)
+FURNACE_REPL_ONE = dict(hours=6, workers=1, rate=45, materials=1733.52,
+                        overhead=20, drive=1.5, fuel=18, margin=20)
+
+
+@example(FURNACE_REPL, "Like-for-like swap in Redmond", **FURNACE_REPL_JOB)
+def _(r):
+    return std_lines(r)
+
+
+@example(FURNACE_REPL, "Same ticket without permit and disposal", **FURNACE_REPL_NO_FEES)
+def _(r):
+    return {
+        "materials without fees": usd(r["materials"]),
+        "overhead without fees": usd(r["overhead"]),
+        "total cost without fees": usd(r["total_cost"]),
+        "price without fees": usd(r["price"]),
+    }
+
+
+@example(FURNACE_REPL, "Same ticket with one worker", **FURNACE_REPL_ONE)
+def _(r):
+    return {
+        "labor one worker": usd(r["labor"]),
+        "drive labor one worker": usd(r["drive_labor"]),
+        "price one worker": usd(r["price"]),
+    }
+
+
+def furnace_repl_derived():
+    r = price_job(**FURNACE_REPL_JOB)
+    no_fees = price_job(**FURNACE_REPL_NO_FEES)
+    one = price_job(**FURNACE_REPL_ONE)
+    fee_gap = r["price"] - no_fees["price"]
+    worker_gap = r["price"] - one["price"]
+    fees = cents(196.52) + cents(40)
+    assert r["labor"] == 54000
+    assert r["drive_labor"] == 13500
+    assert r["materials"] == 173352
+    assert r["direct"] == 240852
+    assert r["overhead"] == 48170
+    assert r["fuel"] == 1800
+    assert r["total_cost"] == 290822
+    assert r["price"] == 363528
+    assert r["profit"] == 72706
+    assert r["profit_per_labor_hour"] == 6059
+    assert no_fees["materials"] == 149700
+    assert no_fees["overhead"] == 43440
+    assert no_fees["total_cost"] == 262440
+    assert no_fees["price"] == 328050
+    assert fee_gap == 35478
+    assert one["labor"] == 27000
+    assert one["drive_labor"] == 6750
+    assert one["price"] == 312903
+    assert worker_gap == 50625
+    assert fees == 23652
+    return {
+        "suggested charge": usd(r["price"]),
+        "net profit": usd(r["profit"]),
+        "profit per labor hour": usd(r["profit_per_labor_hour"]),
+        "without fees gap": usd(fee_gap),
+        "without second worker gap": usd(worker_gap),
+        "permit plus disposal": usd(fees),
+    }
+
+
+DERIVED[FURNACE_REPL] = furnace_repl_derived
+
+
 # ---- how-to-price-a-snow-removal-contract.html ----------------------------
 # Reuses the October 13, 2026 seasonal 20-visit ticket. A prepay cut is a
 # price-side discount; the cost stack is unchanged. Fuel stays outside the
@@ -2409,6 +2486,7 @@ POSTS = [
     SEC179,
     WH,
     HEAT,
+    FURNACE_REPL,
     PREPAY,
     GEN,
     CABLE,
@@ -2451,6 +2529,7 @@ STALE_EXEMPT = {
     SEC179: _MATERIAL_MARKUP_FIELD,
     WH: _MATERIAL_MARKUP_FIELD,
     HEAT: _MATERIAL_MARKUP_FIELD,
+    FURNACE_REPL: _MATERIAL_MARKUP_FIELD,
     PREPAY: _MATERIAL_MARKUP_FIELD,
     GEN: _MATERIAL_MARKUP_FIELD,
     CABLE: _MATERIAL_MARKUP_FIELD,

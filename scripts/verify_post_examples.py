@@ -1773,6 +1773,139 @@ def furnace_repl_derived():
 DERIVED[FURNACE_REPL] = furnace_repl_derived
 
 
+# ---- how-to-price-boiler-replacement.html ---------------------------------
+# Fuel stays outside the overhead base. Overhead is 20% of labor + drive labor
+# + materials. Material Markup is 0. Boiler, freight, trim, permit, and
+# haul-away sit in Material Cost; on-site hours stay on their own line.
+BOILER_REPL = "how-to-price-boiler-replacement.html"
+BOILER_REPL_JOB = dict(hours=8.0, workers=2, rate=55, materials=5249.25,
+                       overhead=20, drive=1.5, fuel=20, margin=20)
+BOILER_REPL_COND = dict(hours=12.0, workers=2, rate=55, materials=5456.87,
+                        overhead=20, drive=1.5, fuel=20, margin=20)
+BOILER_REPL_NO_TRIM = dict(hours=8.0, workers=2, rate=55, materials=4646.28,
+                           overhead=20, drive=1.5, fuel=20, margin=20)
+BOILER_REPL_UNLOADED = dict(hours=8.0, workers=2, rate=29.33, materials=5249.25,
+                            overhead=20, drive=1.5, fuel=20, margin=20)
+BOILER_REPL_DUP = dict(hours=8.0, workers=2, rate=55, materials=5536.38,
+                       overhead=20, drive=1.5, fuel=20, margin=20)
+BOILER_REPL_PERMIT = dict(hours=8.0, workers=2, rate=55, materials=5348.93,
+                          overhead=20, drive=1.5, fuel=20, margin=20)
+BOILER_REPL_NO_HAUL = dict(hours=8.0, workers=2, rate=55, materials=5198.25,
+                           overhead=20, drive=1.5, fuel=20, margin=20)
+
+
+@example(BOILER_REPL, "Like-for-like gas hot water swap in Portland", **BOILER_REPL_JOB)
+def _(r):
+    return std_lines(r)
+
+
+@example(BOILER_REPL, "Same ticket with a condensing Aspen", **BOILER_REPL_COND)
+def _(r):
+    return {
+        "condensing materials": usd(r["materials"]),
+        "condensing labor": usd(r["labor"]),
+        "condensing overhead": usd(r["overhead"]),
+        "condensing total cost": usd(r["total_cost"]),
+        "condensing price": usd(r["price"]),
+        "condensing profit": usd(r["profit"]),
+        "condensing profit per labor hour": usd(r["profit_per_labor_hour"]),
+    }
+
+
+@example(BOILER_REPL, "Same ticket without system trim", **BOILER_REPL_NO_TRIM)
+def _(r):
+    return {
+        "materials without trim": usd(r["materials"]),
+        "overhead without trim": usd(r["overhead"]),
+        "total cost without trim": usd(r["total_cost"]),
+        "price without trim": usd(r["price"]),
+    }
+
+
+def boiler_repl_derived():
+    r = price_job(**BOILER_REPL_JOB)
+    cond = price_job(**BOILER_REPL_COND)
+    no_trim = price_job(**BOILER_REPL_NO_TRIM)
+    unloaded = price_job(**BOILER_REPL_UNLOADED)
+    dup = price_job(**BOILER_REPL_DUP)
+    permit = price_job(**BOILER_REPL_PERMIT)
+    no_haul = price_job(**BOILER_REPL_NO_HAUL)
+    trim_gap = r["price"] - no_trim["price"]
+    real_profit = no_trim["price"] - r["total_cost"]
+    cond_extra = cond["profit"] - r["profit"]
+    unloaded_gap = r["price"] - unloaded["price"]
+    dup_gap = dup["price"] - r["price"]
+    permit_gap = permit["price"] - r["price"]
+    haul_gap = r["price"] - no_haul["price"]
+    assert r["labor"] == 88000
+    assert r["drive_labor"] == 16500
+    assert r["materials"] == 524925
+    assert r["direct"] == 629425
+    assert r["overhead"] == 125885
+    assert r["fuel"] == 2000
+    assert r["total_cost"] == 757310
+    assert r["price"] == 946638
+    assert r["profit"] == 189328
+    assert r["profit_per_labor_hour"] == 11833
+    assert cond["materials"] == 545687
+    assert cond["labor"] == 132000
+    assert cond["direct"] == 694187
+    assert cond["overhead"] == 138837
+    assert cond["total_cost"] == 835024
+    assert cond["price"] == 1043780
+    assert cond["profit"] == 208756
+    assert cond["profit_per_labor_hour"] == 8698
+    assert cond_extra == 19428
+    assert no_trim["materials"] == 464628
+    assert no_trim["direct"] == 569128
+    assert no_trim["overhead"] == 113826
+    assert no_trim["total_cost"] == 684954
+    assert no_trim["price"] == 856193
+    assert trim_gap == 90445
+    assert real_profit == 98883
+    assert unloaded["labor"] == 46928
+    assert unloaded["drive_labor"] == 8799
+    assert unloaded["direct"] == 580652
+    assert unloaded["overhead"] == 116130
+    assert unloaded["total_cost"] == 698782
+    assert unloaded["price"] == 873478
+    assert unloaded_gap == 73160
+    assert dup["direct"] == 658138
+    assert dup["overhead"] == 131628
+    assert dup["total_cost"] == 791766
+    assert dup["price"] == 989708
+    assert dup_gap == 43070
+    assert permit["direct"] == 639393
+    assert permit["overhead"] == 127879
+    assert permit["total_cost"] == 769272
+    assert permit["price"] == 961590
+    assert permit_gap == 14952
+    assert no_haul["direct"] == 624325
+    assert no_haul["overhead"] == 124865
+    assert no_haul["total_cost"] == 751190
+    assert no_haul["price"] == 938988
+    assert haul_gap == 7650
+    return {
+        "suggested charge": usd(r["price"]),
+        "net profit": usd(r["profit"]),
+        "profit per labor hour": usd(r["profit_per_labor_hour"]),
+        "condensing extra profit": usd(cond_extra),
+        "omitted trim gap": usd(trim_gap),
+        "omitted trim real profit": usd(real_profit),
+        "unloaded wage price": usd(unloaded["price"]),
+        "unloaded wage gap": usd(unloaded_gap),
+        "duplicate circulator price": usd(dup["price"]),
+        "duplicate circulator gap": usd(dup_gap),
+        "permit stacked price": usd(permit["price"]),
+        "permit stacked gap": usd(permit_gap),
+        "forgotten haul-away price": usd(no_haul["price"]),
+        "forgotten haul-away gap": usd(haul_gap),
+    }
+
+
+DERIVED[BOILER_REPL] = boiler_repl_derived
+
+
 # ---- how-to-price-a-snow-removal-contract.html ----------------------------
 # Reuses the October 13, 2026 seasonal 20-visit ticket. A prepay cut is a
 # price-side discount; the cost stack is unchanged. Fuel stays outside the
@@ -2487,6 +2620,7 @@ POSTS = [
     WH,
     HEAT,
     FURNACE_REPL,
+    BOILER_REPL,
     PREPAY,
     GEN,
     CABLE,
@@ -2530,6 +2664,7 @@ STALE_EXEMPT = {
     WH: _MATERIAL_MARKUP_FIELD,
     HEAT: _MATERIAL_MARKUP_FIELD,
     FURNACE_REPL: _MATERIAL_MARKUP_FIELD,
+    BOILER_REPL: _MATERIAL_MARKUP_FIELD,
     PREPAY: _MATERIAL_MARKUP_FIELD,
     GEN: _MATERIAL_MARKUP_FIELD,
     CABLE: _MATERIAL_MARKUP_FIELD,

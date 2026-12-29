@@ -1773,6 +1773,155 @@ def furnace_repl_derived():
 DERIVED[FURNACE_REPL] = furnace_repl_derived
 
 
+# ---- how-to-price-sewer-line-replacement.html -----------------------------
+# Fuel stays outside the overhead base. Overhead is 20% of labor + drive labor
+# + materials. Material Markup is 0. Pipe, fittings, bedding, rental, permit,
+# and dump fees sit in Material Cost; on-site hours stay on their own line.
+SEWER = "how-to-price-sewer-line-replacement.html"
+SEWER_JOB = dict(hours=14.0, workers=2, rate=50, materials=1786.95, overhead=20,
+                 drive=2.5, fuel=35, margin=20)
+SEWER_BURST = dict(hours=6.0, workers=2, rate=50, materials=5238.50, overhead=20,
+                   drive=1.5, fuel=35, margin=20)
+SEWER_ONE_DAY = dict(hours=14.0, workers=2, rate=50, materials=1442.45,
+                     overhead=20, drive=2.5, fuel=35, margin=20)
+SEWER_UNLOADED = dict(hours=14.0, workers=2, rate=30.67, materials=1786.95,
+                      overhead=20, drive=2.5, fuel=35, margin=20)
+SEWER_NO_COUPLE = dict(hours=14.0, workers=2, rate=50, materials=1651.39,
+                       overhead=20, drive=2.5, fuel=35, margin=20)
+SEWER_NO_DUMP = dict(hours=14.0, workers=2, rate=50, materials=1678.95,
+                     overhead=20, drive=2.5, fuel=35, margin=20)
+SEWER_NO_TOPSOIL = dict(hours=14.0, workers=2, rate=50, materials=1762.45,
+                        overhead=20, drive=2.5, fuel=35, margin=20)
+
+
+@example(SEWER, "40 foot open trench lateral through a Portland lawn", **SEWER_JOB)
+def _(r):
+    return std_lines(r)
+
+
+@example(SEWER, "Same run with a bursting sub", **SEWER_BURST)
+def _(r):
+    return {
+        "burst labor": usd(r["labor"]),
+        "burst drive labor": usd(r["drive_labor"]),
+        "burst materials": usd(r["materials"]),
+        "burst overhead base": usd(r["direct"]),
+        "burst overhead": usd(r["overhead"]),
+        "burst total cost": usd(r["total_cost"]),
+        "burst price": usd(r["price"]),
+        "burst profit": usd(r["profit"]),
+        "burst profit per labor hour": usd(r["profit_per_labor_hour"]),
+    }
+
+
+@example(SEWER, "Same ticket priced for one rental day", **SEWER_ONE_DAY)
+def _(r):
+    return {
+        "one-day materials": usd(r["materials"]),
+        "one-day overhead": usd(r["overhead"]),
+        "one-day total cost": usd(r["total_cost"]),
+        "one-day price": usd(r["price"]),
+    }
+
+
+@example(SEWER, "Same ticket at the BLS median wage", **SEWER_UNLOADED)
+def _(r):
+    return {"unloaded price": usd(r["price"])}
+
+
+@example(SEWER, "Same ticket without clay couplings", **SEWER_NO_COUPLE)
+def _(r):
+    return {
+        "materials without couplings": usd(r["materials"]),
+        "price without couplings": usd(r["price"]),
+    }
+
+
+@example(SEWER, "Same ticket without spoils haul-off", **SEWER_NO_DUMP)
+def _(r):
+    return {"price without dump": usd(r["price"])}
+
+
+@example(SEWER, "Same ticket without topsoil", **SEWER_NO_TOPSOIL)
+def _(r):
+    return {"price without topsoil": usd(r["price"])}
+
+
+def sewer_derived():
+    r = price_job(**SEWER_JOB)
+    burst = price_job(**SEWER_BURST)
+    one_day = price_job(**SEWER_ONE_DAY)
+    unloaded = price_job(**SEWER_UNLOADED)
+    no_couple = price_job(**SEWER_NO_COUPLE)
+    no_dump = price_job(**SEWER_NO_DUMP)
+    no_top = price_job(**SEWER_NO_TOPSOIL)
+    per_foot = rc(r["price"] / 40)
+    burst_gap = burst["price"] - r["price"]
+    one_day_drop = r["price"] - one_day["price"]
+    one_day_profit = one_day["price"] - r["total_cost"]
+    unloaded_drop = r["price"] - unloaded["price"]
+    couple_drop = r["price"] - no_couple["price"]
+    dump_drop = r["price"] - no_dump["price"]
+    top_drop = r["price"] - no_top["price"]
+    taken_out = cents(1348.45)
+    burst_mats = cents(1786.95) - taken_out + cents(4800)
+    assert r["labor"] == 140000
+    assert r["drive_labor"] == 25000
+    assert r["materials"] == 178695
+    assert r["direct"] == 343695
+    assert r["overhead"] == 68739
+    assert r["fuel"] == 3500
+    assert r["total_cost"] == 415934
+    assert r["price"] == 519918
+    assert r["profit"] == 103984
+    assert r["profit_per_labor_hour"] == 3714
+    assert per_foot == 12998
+    assert burst["labor"] == 60000
+    assert burst["drive_labor"] == 15000
+    assert burst["materials"] == 523850
+    assert burst["direct"] == 598850
+    assert burst["overhead"] == 119770
+    assert burst["total_cost"] == 722120
+    assert burst["price"] == 902650
+    assert burst["profit"] == 180530
+    assert burst["profit_per_labor_hour"] == 15044
+    assert burst_gap == 382732
+    assert burst_mats == 523850
+    assert one_day["materials"] == 144245
+    assert one_day["overhead"] == 61849
+    assert one_day["total_cost"] == 374594
+    assert one_day["price"] == 468243
+    assert one_day_drop == 51675
+    assert one_day_profit == 52309
+    assert unloaded["price"] == 424234
+    assert unloaded_drop == 95684
+    assert no_couple["materials"] == 165139
+    assert no_couple["price"] == 499584
+    assert couple_drop == 20334
+    assert no_dump["price"] == 503718
+    assert dump_drop == 16200
+    assert no_top["price"] == 516243
+    assert top_drop == 3675
+    return {
+        "suggested charge": usd(r["price"]),
+        "net profit": usd(r["profit"]),
+        "profit per labor hour": usd(r["profit_per_labor_hour"]),
+        "per foot": usd(per_foot),
+        "burst suggested charge": usd(burst["price"]),
+        "burst gap": usd(burst_gap),
+        "one-day drop": usd(one_day_drop),
+        "one-day quoted profit vs real cost": usd(one_day_profit),
+        "unloaded drop": usd(unloaded_drop),
+        "without couplings drop": usd(couple_drop),
+        "without dump drop": usd(dump_drop),
+        "without topsoil drop": usd(top_drop),
+        "taken out for bursting sub": usd(taken_out),
+    }
+
+
+DERIVED[SEWER] = sewer_derived
+
+
 # ---- how-to-price-a-snow-removal-contract.html ----------------------------
 # Reuses the October 13, 2026 seasonal 20-visit ticket. A prepay cut is a
 # price-side discount; the cost stack is unchanged. Fuel stays outside the
@@ -2487,6 +2636,7 @@ POSTS = [
     WH,
     HEAT,
     FURNACE_REPL,
+    SEWER,
     PREPAY,
     GEN,
     CABLE,
@@ -2530,6 +2680,7 @@ STALE_EXEMPT = {
     WH: _MATERIAL_MARKUP_FIELD,
     HEAT: _MATERIAL_MARKUP_FIELD,
     FURNACE_REPL: _MATERIAL_MARKUP_FIELD,
+    SEWER: _MATERIAL_MARKUP_FIELD,
     PREPAY: _MATERIAL_MARKUP_FIELD,
     GEN: _MATERIAL_MARKUP_FIELD,
     CABLE: _MATERIAL_MARKUP_FIELD,

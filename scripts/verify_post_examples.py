@@ -1773,6 +1773,104 @@ def furnace_repl_derived():
 DERIVED[FURNACE_REPL] = furnace_repl_derived
 
 
+# ---- how-to-price-sump-pump-replacement.html ------------------------------
+# Fuel stays outside the overhead base. Overhead is 18% of labor + drive labor
+# + materials. Material Markup is 0. Pump, fittings, permit, and haul-away sit
+# in Material Cost; on-site hours stay on their own line.
+SUMP = "how-to-price-sump-pump-replacement.html"
+SUMP_JOB = dict(hours=3.0, workers=1, rate=50, materials=582.24, overhead=18,
+                drive=1.5, fuel=15, margin=25)
+SUMP_BACKUP = dict(hours=4.5, workers=1, rate=50, materials=1441.50, overhead=18,
+                   drive=1.5, fuel=15, margin=25)
+SUMP_NO_FITTINGS = dict(hours=3.0, workers=1, rate=50, materials=492.23,
+                        overhead=18, drive=1.5, fuel=15, margin=25)
+
+
+@example(SUMP, "Daytime like-for-like swap in Falls Church", **SUMP_JOB)
+def _(r):
+    return std_lines(r)
+
+
+@example(SUMP, "Same job with a battery backup", **SUMP_BACKUP)
+def _(r):
+    return {
+        "backup labor": usd(r["labor"]),
+        "backup drive labor": usd(r["drive_labor"]),
+        "backup materials": usd(r["materials"]),
+        "backup overhead base": usd(r["direct"]),
+        "backup overhead": usd(r["overhead"]),
+        "backup total cost": usd(r["total_cost"]),
+        "backup price": usd(r["price"]),
+        "backup profit": usd(r["profit"]),
+        "backup profit per labor hour": usd(r["profit_per_labor_hour"]),
+    }
+
+
+@example(SUMP, "Same ticket without check valve and fittings", **SUMP_NO_FITTINGS)
+def _(r):
+    return {
+        "materials without fittings": usd(r["materials"]),
+        "overhead without fittings": usd(r["overhead"]),
+        "total cost without fittings": usd(r["total_cost"]),
+        "price without fittings": usd(r["price"]),
+    }
+
+
+def sump_derived():
+    r = price_job(**SUMP_JOB)
+    backup = price_job(**SUMP_BACKUP)
+    no_fit = price_job(**SUMP_NO_FITTINGS)
+    backup_gap = backup["price"] - r["price"]
+    fit_gap = r["price"] - no_fit["price"]
+    incomplete_profit = no_fit["price"] - r["total_cost"]
+    fittings = cents(42.28) + cents(16.46) + cents(1.13) + cents(16.82) + cents(5.70) + cents(4.94) + cents(2.68)
+    materials = cents(361.73) + fittings + cents(91.50) + cents(39)
+    backup_mats = cents(582.24) + cents(521.64) + cents(381.03) - cents(42.28) - cents(1.13)
+    assert r["labor"] == 15000
+    assert r["drive_labor"] == 7500
+    assert r["materials"] == 58224
+    assert r["direct"] == 80724
+    assert r["overhead"] == 14530
+    assert r["fuel"] == 1500
+    assert r["total_cost"] == 96754
+    assert r["price"] == 129005
+    assert r["profit"] == 32251
+    assert r["profit_per_labor_hour"] == 10750
+    assert backup["labor"] == 22500
+    assert backup["materials"] == 144150
+    assert backup["direct"] == 174150
+    assert backup["overhead"] == 31347
+    assert backup["total_cost"] == 206997
+    assert backup["price"] == 275996
+    assert backup["profit"] == 68999
+    assert backup["profit_per_labor_hour"] == 15333
+    assert backup_gap == 146991
+    assert no_fit["materials"] == 49223
+    assert no_fit["overhead"] == 12910
+    assert no_fit["total_cost"] == 86133
+    assert no_fit["price"] == 114844
+    assert fit_gap == 14161
+    assert incomplete_profit == 18090
+    assert fittings == 9001
+    assert materials == 58224
+    assert backup_mats == 144150
+    return {
+        "suggested charge": usd(r["price"]),
+        "net profit": usd(r["profit"]),
+        "profit per labor hour": usd(r["profit_per_labor_hour"]),
+        "backup suggested charge": usd(backup["price"]),
+        "backup option add": usd(backup_gap),
+        "without fittings gap": usd(fit_gap),
+        "incomplete-quote profit": usd(incomplete_profit),
+        "fittings total": usd(fittings),
+        "material cost": usd(materials),
+        "backup material cost": usd(backup_mats),
+    }
+
+
+DERIVED[SUMP] = sump_derived
+
+
 # ---- how-to-price-a-snow-removal-contract.html ----------------------------
 # Reuses the October 13, 2026 seasonal 20-visit ticket. A prepay cut is a
 # price-side discount; the cost stack is unchanged. Fuel stays outside the
@@ -2487,6 +2585,7 @@ POSTS = [
     WH,
     HEAT,
     FURNACE_REPL,
+    SUMP,
     PREPAY,
     GEN,
     CABLE,
@@ -2530,6 +2629,7 @@ STALE_EXEMPT = {
     WH: _MATERIAL_MARKUP_FIELD,
     HEAT: _MATERIAL_MARKUP_FIELD,
     FURNACE_REPL: _MATERIAL_MARKUP_FIELD,
+    SUMP: _MATERIAL_MARKUP_FIELD,
     PREPAY: _MATERIAL_MARKUP_FIELD,
     GEN: _MATERIAL_MARKUP_FIELD,
     CABLE: _MATERIAL_MARKUP_FIELD,

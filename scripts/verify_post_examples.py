@@ -1773,6 +1773,120 @@ def furnace_repl_derived():
 DERIVED[FURNACE_REPL] = furnace_repl_derived
 
 
+# ---- how-to-price-tankless-water-heater-installation.html -----------------
+# Fuel stays outside the overhead base. Overhead is 20% of labor + drive labor
+# + materials. Material Markup is 0. Unit, valves, vent, condensate, gas and
+# water pipe, permits, and the small-parts allowance sit in Material Cost;
+# on-site hours stay on their own line.
+TANKLESS = "how-to-price-tankless-water-heater-installation.html"
+TANKLESS_JOB = dict(hours=8.0, workers=2, rate=50, materials=2069.28,
+                    overhead=20, drive=1.5, fuel=25, margin=20)
+TANKLESS_ROOF = dict(hours=10.0, workers=2, rate=50, materials=2100.88,
+                     overhead=20, drive=1.5, fuel=25, margin=20)
+TANKLESS_NO_GAS = dict(hours=8.0, workers=2, rate=50, materials=1913.78,
+                       overhead=20, drive=1.5, fuel=25, margin=20)
+
+
+@example(TANKLESS, "Portland gas tank-to-tankless conversion", **TANKLESS_JOB)
+def _(r):
+    return std_lines(r)
+
+
+@example(TANKLESS, "Same house with a roof vent", **TANKLESS_ROOF)
+def _(r):
+    return {
+        "materials roof": usd(r["materials"]),
+        "labor roof": usd(r["labor"]),
+        "overhead roof": usd(r["overhead"]),
+        "total cost roof": usd(r["total_cost"]),
+        "price roof": usd(r["price"]),
+        "profit roof": usd(r["profit"]),
+        "profit per labor hour roof": usd(r["profit_per_labor_hour"]),
+    }
+
+
+@example(TANKLESS, "Same sidewall job without gas upsizing", **TANKLESS_NO_GAS)
+def _(r):
+    return {
+        "materials without gas": usd(r["materials"]),
+        "overhead without gas": usd(r["overhead"]),
+        "total cost without gas": usd(r["total_cost"]),
+        "price without gas": usd(r["price"]),
+    }
+
+
+def tankless_derived():
+    r = price_job(**TANKLESS_JOB)
+    roof = price_job(**TANKLESS_ROOF)
+    no_gas = price_job(**TANKLESS_NO_GAS)
+    roof_gap = roof["price"] - r["price"]
+    gas_drop = r["price"] - no_gas["price"]
+    quoted_without_gas_profit = no_gas["price"] - r["total_cost"]
+    sourced = cents(1201.56) + cents(108.99) + cents(20.72) + cents(5.12) + cents(29.10) + cents(66.83) + cents(134.52) + cents(8.60) + cents(12.38) + cents(13.49) + cents(44.98) + cents(45.39)
+    plumbing = cents(63.00) + rc(cents(63.00) * 12 / 100)
+    mechanical = cents(167.00) + rc(cents(167.00) * 12 / 100)
+    permits = plumbing + mechanical
+    materials = sourced + permits + cents(0) + cents(120.00)
+    tualatin = cents(358.61)
+    tualatin_extra = cents(101.01)
+    elec = cents(194.88)
+    assert r["labor"] == 80000
+    assert r["drive_labor"] == 15000
+    assert r["materials"] == 206928
+    assert r["direct"] == 301928
+    assert r["overhead"] == 60386
+    assert r["fuel"] == 2500
+    assert r["total_cost"] == 364814
+    assert r["price"] == 456018
+    assert r["profit"] == 91204
+    assert r["profit_per_labor_hour"] == 5700
+    assert roof["labor"] == 100000
+    assert roof["materials"] == 210088
+    assert roof["direct"] == 325088
+    assert roof["overhead"] == 65018
+    assert roof["total_cost"] == 392606
+    assert roof["price"] == 490758
+    assert roof["profit"] == 98152
+    assert roof["profit_per_labor_hour"] == 4908
+    assert no_gas["materials"] == 191378
+    assert no_gas["overhead"] == 57276
+    assert no_gas["total_cost"] == 346154
+    assert no_gas["price"] == 432693
+    assert roof_gap == 34740
+    assert gas_drop == 23325
+    assert quoted_without_gas_profit == 67879
+    assert sourced == 169168
+    assert plumbing == 7056
+    assert mechanical == 18704
+    assert permits == 25760
+    assert materials == 206928
+    assert tualatin == 35861
+    assert tualatin_extra == 10101
+    assert elec == 19488
+    return {
+        "suggested charge": usd(r["price"]),
+        "net profit": usd(r["profit"]),
+        "profit per labor hour": usd(r["profit_per_labor_hour"]),
+        "roof suggested charge": usd(roof["price"]),
+        "roof net profit": usd(roof["profit"]),
+        "roof profit per labor hour": usd(roof["profit_per_labor_hour"]),
+        "roof vs sidewall gap": usd(roof_gap),
+        "gas upsizing drop": usd(gas_drop),
+        "profit if gas left off the quote": usd(quoted_without_gas_profit),
+        "sourced parts": usd(sourced),
+        "permits total": usd(permits),
+        "material cost": usd(materials),
+        "portland plumbing": usd(plumbing),
+        "portland mechanical": usd(mechanical),
+        "tualatin permits": usd(tualatin),
+        "tualatin extra": usd(tualatin_extra),
+        "electrical surcharge": usd(elec),
+    }
+
+
+DERIVED[TANKLESS] = tankless_derived
+
+
 # ---- how-to-price-a-snow-removal-contract.html ----------------------------
 # Reuses the October 13, 2026 seasonal 20-visit ticket. A prepay cut is a
 # price-side discount; the cost stack is unchanged. Fuel stays outside the
@@ -2487,6 +2601,7 @@ POSTS = [
     WH,
     HEAT,
     FURNACE_REPL,
+    TANKLESS,
     PREPAY,
     GEN,
     CABLE,
@@ -2530,6 +2645,7 @@ STALE_EXEMPT = {
     WH: _MATERIAL_MARKUP_FIELD,
     HEAT: _MATERIAL_MARKUP_FIELD,
     FURNACE_REPL: _MATERIAL_MARKUP_FIELD,
+    TANKLESS: _MATERIAL_MARKUP_FIELD,
     PREPAY: _MATERIAL_MARKUP_FIELD,
     GEN: _MATERIAL_MARKUP_FIELD,
     CABLE: _MATERIAL_MARKUP_FIELD,

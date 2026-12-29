@@ -1773,6 +1773,112 @@ def furnace_repl_derived():
 DERIVED[FURNACE_REPL] = furnace_repl_derived
 
 
+# ---- how-to-price-electrical-panel-upgrade.html ---------------------------
+# Fuel stays outside the overhead base. Overhead is 18% of labor + drive labor
+# + materials. Material Markup is 0. Panel, breakers, meter main, cable,
+# permit, and haul-away sit in Material Cost; on-site hours stay on their own
+# line.
+PANEL = "how-to-price-electrical-panel-upgrade.html"
+PANEL_UPGRADE = dict(hours=10, workers=2, rate=48, materials=2288.88,
+                     overhead=18, drive=2.0, fuel=24, margin=20)
+PANEL_SWAP = dict(hours=6, workers=2, rate=48, materials=1115.52,
+                  overhead=18, drive=2.0, fuel=24, margin=20)
+PANEL_NO_PERMIT = dict(hours=10, workers=2, rate=48, materials=1842.97,
+                       overhead=18, drive=2.0, fuel=24, margin=20)
+PANEL_NO_WAIT = dict(hours=9, workers=2, rate=48, materials=2288.88,
+                     overhead=18, drive=2.0, fuel=24, margin=20)
+
+
+@example(PANEL, "100 to 200 amp service upgrade in Redmond", **PANEL_UPGRADE)
+def _(r):
+    return std_lines(r)
+
+
+@example(PANEL, "Like-for-like 100 amp swap in the same house", **PANEL_SWAP)
+def _(r):
+    return std_lines(r)
+
+
+@example(PANEL, "Same upgrade without the permit", **PANEL_NO_PERMIT)
+def _(r):
+    return {
+        "materials without permit": usd(r["materials"]),
+        "total cost without permit": usd(r["total_cost"]),
+        "price without permit": usd(r["price"]),
+    }
+
+
+@example(PANEL, "Same upgrade without the utility-waiting hour", **PANEL_NO_WAIT)
+def _(r):
+    return {
+        "total cost without wait": usd(r["total_cost"]),
+        "price without wait": usd(r["price"]),
+    }
+
+
+def panel_derived():
+    r = price_job(**PANEL_UPGRADE)
+    swap = price_job(**PANEL_SWAP)
+    no_permit = price_job(**PANEL_NO_PERMIT)
+    no_wait = price_job(**PANEL_NO_WAIT)
+    service_gap = r["price"] - swap["price"]
+    permit_drop = r["price"] - no_permit["price"]
+    wait_drop = r["price"] - no_wait["price"]
+    quoted_without_permit_profit = no_permit["price"] - r["total_cost"]
+    panel_diff = cents(326.35) - cents(115.57)
+    specialty = cents(4 * 67.06) + cents(2 * 69.41)
+    six_standard = cents(6 * 7.88)
+    specialty_gap = specialty - six_standard
+    assert r["labor"] == 96000
+    assert r["drive_labor"] == 19200
+    assert r["materials"] == 228888
+    assert r["direct"] == 344088
+    assert r["overhead"] == 61936
+    assert r["fuel"] == 2400
+    assert r["total_cost"] == 408424
+    assert r["price"] == 510530
+    assert r["profit"] == 102106
+    assert r["profit_per_labor_hour"] == 5105
+    assert swap["labor"] == 57600
+    assert swap["materials"] == 111552
+    assert swap["direct"] == 188352
+    assert swap["overhead"] == 33903
+    assert swap["total_cost"] == 224655
+    assert swap["price"] == 280819
+    assert swap["profit"] == 56164
+    assert swap["profit_per_labor_hour"] == 4680
+    assert no_permit["materials"] == 184297
+    assert no_permit["total_cost"] == 355806
+    assert no_permit["price"] == 444758
+    assert no_wait["total_cost"] == 397096
+    assert no_wait["price"] == 496370
+    assert service_gap == 229711
+    assert permit_drop == 65772
+    assert wait_drop == 14160
+    assert quoted_without_permit_profit == 36334
+    assert panel_diff == 21078
+    assert specialty == 40706
+    assert six_standard == 4728
+    assert specialty_gap == 35978
+    return {
+        "suggested charge": usd(r["price"]),
+        "net profit": usd(r["profit"]),
+        "profit per labor hour": usd(r["profit_per_labor_hour"]),
+        "swap profit per labor hour": usd(swap["profit_per_labor_hour"]),
+        "upgrade vs swap gap": usd(service_gap),
+        "permit drop": usd(permit_drop),
+        "waiting hour drop": usd(wait_drop),
+        "profit if permit left off the quote": usd(quoted_without_permit_profit),
+        "200A vs 100A panel": usd(panel_diff),
+        "specialty breakers": usd(specialty),
+        "six standard breakers": usd(six_standard),
+        "specialty vs standard gap": usd(specialty_gap),
+    }
+
+
+DERIVED[PANEL] = panel_derived
+
+
 # ---- how-to-price-a-snow-removal-contract.html ----------------------------
 # Reuses the October 13, 2026 seasonal 20-visit ticket. A prepay cut is a
 # price-side discount; the cost stack is unchanged. Fuel stays outside the
@@ -2487,6 +2593,7 @@ POSTS = [
     WH,
     HEAT,
     FURNACE_REPL,
+    PANEL,
     PREPAY,
     GEN,
     CABLE,
@@ -2530,6 +2637,7 @@ STALE_EXEMPT = {
     WH: _MATERIAL_MARKUP_FIELD,
     HEAT: _MATERIAL_MARKUP_FIELD,
     FURNACE_REPL: _MATERIAL_MARKUP_FIELD,
+    PANEL: _MATERIAL_MARKUP_FIELD,
     PREPAY: _MATERIAL_MARKUP_FIELD,
     GEN: _MATERIAL_MARKUP_FIELD,
     CABLE: _MATERIAL_MARKUP_FIELD,
@@ -2641,6 +2749,8 @@ STALE_ALLOW = {
     # The related card says "20% markup", which contains the old label "0% markup".
     # The pump example says "markup at 0", not that label.
     FURNACE: ["0% markup"],
+    # The body says "a 20% markup", which contains the same old label.
+    PANEL: ["0% markup"],
 }
 # #52 defines STALE_EXEMPT and page_path; they are not on this branch yet.
 if 'STALE_EXEMPT' not in globals():

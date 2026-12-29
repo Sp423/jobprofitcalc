@@ -1773,6 +1773,156 @@ def furnace_repl_derived():
 DERIVED[FURNACE_REPL] = furnace_repl_derived
 
 
+# ---- how-to-price-toilet-installation.html --------------------------------
+# Fuel stays outside the overhead base. Overhead is 20% of labor + drive labor
+# + materials. Material Markup is 0. Toilet, small parts, permit, and haul-away
+# sit in Material Cost; on-site hours stay on their own line.
+TOILET = "how-to-price-toilet-installation.html"
+TOILET_JOB = dict(hours=2.5, workers=1, rate=60, materials=586.33,
+                  overhead=20, drive=1.5, fuel=15, margin=25)
+TOILET_CUSTOMER = dict(hours=2.5, workers=1, rate=60, materials=189.02,
+                       overhead=20, drive=1.5, fuel=15, margin=25)
+TOILET_NO_FLANGE = dict(hours=2.0, workers=1, rate=60, materials=581.20,
+                        overhead=20, drive=1.5, fuel=15, margin=25)
+TOILET_NO_DRIVE = dict(hours=2.5, workers=1, rate=60, materials=586.33,
+                       overhead=20, drive=0, fuel=0, margin=25)
+TOILET_SIMPLE = dict(hours=2.0, workers=1, rate=60, materials=451.20,
+                     overhead=20, drive=0.75, fuel=7.50, margin=25)
+TOILET_CHEAP = dict(hours=2.0, workers=1, rate=60, materials=253.89,
+                    overhead=20, drive=0.75, fuel=7.50, margin=25)
+TOILET_OT = dict(hours=2.5, workers=1, rate=67.50, materials=586.33,
+                 overhead=20, drive=1.5, fuel=15, margin=25)
+
+
+@example(TOILET, "One toilet in a Boston house", **TOILET_JOB)
+def _(r):
+    return std_lines(r)
+
+
+@example(TOILET, "Customer already bought the toilet", **TOILET_CUSTOMER)
+def _(r):
+    return {
+        "customer materials": usd(r["materials"]),
+        "customer overhead": usd(r["overhead"]),
+        "customer total cost": usd(r["total_cost"]),
+        "customer price": usd(r["price"]),
+        "customer profit": usd(r["profit"]),
+        "customer profit per labor hour": usd(r["profit_per_labor_hour"]),
+    }
+
+
+@example(TOILET, "Same ticket without flange repair", **TOILET_NO_FLANGE)
+def _(r):
+    return {
+        "no flange hours labor": usd(r["labor"]),
+        "no flange materials": usd(r["materials"]),
+        "no flange overhead": usd(r["overhead"]),
+        "no flange total cost": usd(r["total_cost"]),
+        "no flange price": usd(r["price"]),
+    }
+
+
+@example(TOILET, "Same ticket with drive and fuel at 0", **TOILET_NO_DRIVE)
+def _(r):
+    return {"price without drive": usd(r["price"])}
+
+
+@example(TOILET, "Simple swap without permit, inspection, haul-away, flange", **TOILET_SIMPLE)
+def _(r):
+    return {"simple swap price": usd(r["price"])}
+
+
+@example(TOILET, "Simple swap with a $200 toilet", **TOILET_CHEAP)
+def _(r):
+    return {"cheap toilet simple price": usd(r["price"])}
+
+
+@example(TOILET, "Blended overtime rate", **TOILET_OT)
+def _(r):
+    return {"overtime price": usd(r["price"])}
+
+
+def toilet_derived():
+    r = price_job(**TOILET_JOB)
+    customer = price_job(**TOILET_CUSTOMER)
+    no_flange = price_job(**TOILET_NO_FLANGE)
+    no_drive = price_job(**TOILET_NO_DRIVE)
+    simple = price_job(**TOILET_SIMPLE)
+    cheap = price_job(**TOILET_CHEAP)
+    ot = price_job(**TOILET_OT)
+    flange_gap = r["price"] - no_flange["price"]
+    incomplete_profit = no_flange["price"] - r["total_cost"]
+    trip_cost = r["drive_labor"] + rc(r["drive_labor"] * 20 / 100) + r["fuel"]
+    trip_in_price = rc(trip_cost * 100 / 75)
+    ot_rise = ot["price"] - r["price"]
+    haul = rc((cents(105) + rc(cents(105) * 20 / 100)) * 100 / 75)
+    seat = rc((cents(86.47) + rc(cents(86.47) * 20 / 100)) * 100 / 75)
+    wage = rc((cents(4 * 15) + rc(cents(4 * 15) * 20 / 100)) * 100 / 75)
+    insp = r["price"] - price_job(hours=2.5, workers=1, rate=60, materials=586.33,
+                                  overhead=20, drive=0.75, fuel=7.50, margin=25)["price"]
+    oneway = rc((cents(0.75 * 60) + rc(cents(0.75 * 60) * 20 / 100)) * 100 / 75)
+    assert r["labor"] == 15000
+    assert r["drive_labor"] == 9000
+    assert r["materials"] == 58633
+    assert r["direct"] == 82633
+    assert r["overhead"] == 16527
+    assert r["fuel"] == 1500
+    assert r["total_cost"] == 100660
+    assert r["price"] == 134213
+    assert r["profit"] == 33553
+    assert r["profit_per_labor_hour"] == 13421
+    assert customer["materials"] == 18902
+    assert customer["overhead"] == 8580
+    assert customer["total_cost"] == 52982
+    assert customer["price"] == 70643
+    assert customer["profit"] == 17661
+    assert customer["profit_per_labor_hour"] == 7064
+    assert no_flange["labor"] == 12000
+    assert no_flange["materials"] == 58120
+    assert no_flange["overhead"] == 15824
+    assert no_flange["total_cost"] == 96444
+    assert no_flange["price"] == 128592
+    assert flange_gap == 5621
+    assert incomplete_profit == 27932
+    assert no_drive["price"] == 117813
+    assert trip_cost == 12300
+    assert trip_in_price == 16400
+    assert simple["price"] == 99592
+    assert cheap["price"] == 68023
+    assert ot["price"] == 139013
+    assert ot_rise == 4800
+    assert haul == 16800
+    assert seat == 13835
+    assert wage == 9600
+    assert insp == 8200
+    assert oneway == 7200
+    return {
+        "suggested charge": usd(r["price"]),
+        "net profit": usd(r["profit"]),
+        "profit per labor hour": usd(r["profit_per_labor_hour"]),
+        "customer suggested charge": usd(customer["price"]),
+        "customer net profit": usd(customer["profit"]),
+        "no flange suggested charge": usd(no_flange["price"]),
+        "no flange gap": usd(flange_gap),
+        "incomplete flange profit": usd(incomplete_profit),
+        "price without drive": usd(no_drive["price"]),
+        "trip cost": usd(trip_cost),
+        "trip in price": usd(trip_in_price),
+        "simple swap price": usd(simple["price"]),
+        "cheap toilet simple price": usd(cheap["price"]),
+        "overtime price": usd(ot["price"]),
+        "overtime rise": usd(ot_rise),
+        "haul-away too low": usd(haul),
+        "seat too high": usd(seat),
+        "bare wage too low": usd(wage),
+        "inspection trip too low": usd(insp),
+        "one-way drives too low": usd(oneway),
+    }
+
+
+DERIVED[TOILET] = toilet_derived
+
+
 # ---- how-to-price-a-snow-removal-contract.html ----------------------------
 # Reuses the October 13, 2026 seasonal 20-visit ticket. A prepay cut is a
 # price-side discount; the cost stack is unchanged. Fuel stays outside the
@@ -2487,6 +2637,7 @@ POSTS = [
     WH,
     HEAT,
     FURNACE_REPL,
+    TOILET,
     PREPAY,
     GEN,
     CABLE,
@@ -2530,6 +2681,7 @@ STALE_EXEMPT = {
     WH: _MATERIAL_MARKUP_FIELD,
     HEAT: _MATERIAL_MARKUP_FIELD,
     FURNACE_REPL: _MATERIAL_MARKUP_FIELD,
+    TOILET: _MATERIAL_MARKUP_FIELD,
     PREPAY: _MATERIAL_MARKUP_FIELD,
     GEN: _MATERIAL_MARKUP_FIELD,
     CABLE: _MATERIAL_MARKUP_FIELD,
